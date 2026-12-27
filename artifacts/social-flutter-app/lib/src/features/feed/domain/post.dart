@@ -51,6 +51,7 @@ class UserSummary {
   final String displayName;
   final String? avatarUrl;
   final bool isVerified;
+  @JsonKey(defaultValue: false)
   final bool isFollowing;
   final bool hasStory;
   final bool hasUnviewedStory;
@@ -61,7 +62,7 @@ class UserSummary {
     required this.displayName,
     this.avatarUrl,
     required this.isVerified,
-    required this.isFollowing,
+    this.isFollowing = false,
     this.hasStory = false,
     this.hasUnviewedStory = false,
   });

@@ -56,7 +56,7 @@ UserSummary _$UserSummaryFromJson(Map<String, dynamic> json) => UserSummary(
   displayName: json['displayName'] as String,
   avatarUrl: json['avatarUrl'] as String?,
   isVerified: json['isVerified'] as bool,
-  isFollowing: json['isFollowing'] as bool,
+  isFollowing: json['isFollowing'] as bool? ?? false,
   hasStory: json['hasStory'] as bool? ?? false,
   hasUnviewedStory: json['hasUnviewedStory'] as bool? ?? false,
 );
