@@ -66,11 +66,12 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final content = _commentController.text.trim();
     if (content.isEmpty) return;
 
+    final targetParentId = _replyTargetId ?? widget.postId;
     setState(() => _isSubmitting = true);
     try {
       await ref.read(postRepositoryProvider).createPost(
             content: content,
-            parentPostId: _replyTargetId ?? widget.postId,
+            parentPostId: targetParentId,
           );
       _commentController.clear();
       setState(() {
@@ -78,6 +79,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         _replyTargetUsername = null;
       });
       ref.invalidate(postRepliesProvider(widget.postId));
+      if (targetParentId != widget.postId) {
+        ref.invalidate(postRepliesProvider(targetParentId));
+      }
       ref.invalidate(postDetailProvider(widget.postId));
     } catch (e) {
       if (mounted) {
@@ -599,7 +603,7 @@ class _NestedOriginalPost extends StatelessWidget {
 
 // ── Comment Item ──────────────────────────────────────────────────────────────
 
-class _CommentItem extends StatefulWidget {
+class _CommentItem extends ConsumerStatefulWidget {
   final _CommentNode comment;
   final void Function(String commentId, String username) onReply;
   final int depth;
@@ -615,10 +619,10 @@ class _CommentItem extends StatefulWidget {
   });
 
   @override
-  State<_CommentItem> createState() => _CommentItemState();
+  ConsumerState<_CommentItem> createState() => _CommentItemState();
 }
 
-class _CommentItemState extends State<_CommentItem> {
+class _CommentItemState extends ConsumerState<_CommentItem> {
   bool _showAll = false;
 
   bool get _isReply => widget.depth > 0;
@@ -631,7 +635,18 @@ class _CommentItemState extends State<_CommentItem> {
   @override
   Widget build(BuildContext context) {
     final post = widget.comment.post;
-    final replies = widget.comment.replies;
+    List<_CommentNode> replies = widget.comment.replies;
+    if (replies.isEmpty && post.repliesCount > 0) {
+      final nestedAsync = ref.watch(postRepliesProvider(post.id));
+      replies = nestedAsync.maybeWhen(
+        data: (page) {
+          final sorted = [...page.items]
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+          return sorted.map((p) => _CommentNode(p)).toList();
+        },
+        orElse: () => const [],
+      );
+    }
     final visible = _showAll ? replies : replies.take(1).toList();
 
     return Column(
