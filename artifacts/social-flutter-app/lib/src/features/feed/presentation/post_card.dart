@@ -10,6 +10,7 @@ import '../data/post_repository.dart';
 import '../domain/post.dart';
 import '../../auth/data/auth_provider.dart';
 import '../../../core/app_colors.dart';
+import '../../../core/analytics_service.dart';
 import '../../../core/localization_provider.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
 
@@ -122,6 +123,7 @@ class _PostCardState extends ConsumerState<PostCard> {
       } else {
         await repo.unlikePost(_main.id);
       }
+      AnalyticsService.logPostLike(_main.id, liked: _isLiked);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -138,6 +140,7 @@ class _PostCardState extends ConsumerState<PostCard> {
     if (!_requireSignIn('Please sign in to bookmark posts.')) return;
     // Optimistic only, matching the original. Persist via your repository here.
     setState(() => _isSaved = !_isSaved);
+    AnalyticsService.logPostSave(_main.id, saved: _isSaved);
   }
 
   Future<void> _onRepostTap() async {
@@ -244,6 +247,11 @@ class _PostCardState extends ConsumerState<PostCard> {
       } else {
         await repo.unrepostPost(_main.id); // assumed method, rename to match
       }
+      AnalyticsService.logPostRepost(
+        _main.id,
+        reposted: next,
+        isQuote: caption != null && caption.isNotEmpty,
+      );
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -263,6 +271,7 @@ class _PostCardState extends ConsumerState<PostCard> {
   }
 
   void _handleToken(String token) {
+    AnalyticsService.logTokenTap(token);
     if (token.startsWith('#') || token.startsWith('@')) {
       context.push('/search?q=${Uri.encodeQueryComponent(token)}');
     } else {

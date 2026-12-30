@@ -10,6 +10,7 @@ import '../../auth/data/auth_repository.dart';
 import '../data/post_repository.dart';
 import '../domain/post.dart';
 import '../../../core/app_colors.dart';
+import '../../../core/analytics_service.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -51,6 +52,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   Future<void> _translatePost(String content) async {
     if (_isTranslating) return;
     setState(() => _isTranslating = true);
+    AnalyticsService.logPostTranslate(widget.postId);
     // Simulated translation
     await Future.delayed(const Duration(seconds: 1));
     if (mounted) {
@@ -73,6 +75,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             content: content,
             parentPostId: targetParentId,
           );
+      AnalyticsService.logReplyCreate(targetParentId);
       _commentController.clear();
       setState(() {
         _replyTargetId = null;

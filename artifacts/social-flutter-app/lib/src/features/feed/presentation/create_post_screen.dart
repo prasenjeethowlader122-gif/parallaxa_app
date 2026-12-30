@@ -9,8 +9,46 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/api_client.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
+import '../../../core/app_colors.dart';
+import '../../../core/address_data.dart';
 import '../data/post_repository.dart';
 import '../domain/post.dart';
+
+class _HighlightTextEditingController extends TextEditingController {
+  static final _pattern = RegExp(r'(https?://[^\s]+)|([#@]\w+)');
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    final spans = <InlineSpan>[];
+    var last = 0;
+
+    for (final m in _pattern.allMatches(text)) {
+      if (m.start > last) {
+        spans.add(TextSpan(text: text.substring(last, m.start), style: style));
+      }
+      spans.add(
+        TextSpan(
+          text: m.group(0),
+          style: (style ?? const TextStyle()).copyWith(
+            color: AppColors.primary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      );
+      last = m.end;
+    }
+
+    if (last < text.length) {
+      spans.add(TextSpan(text: text.substring(last), style: style));
+    }
+
+    return TextSpan(style: style, children: spans);
+  }
+}
 
 class CreatePostScreen extends ConsumerStatefulWidget {
   const CreatePostScreen({super.key});
@@ -23,7 +61,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   static const int _charLimit = 280;
   static const int _maxMedia = 4;
 
-  final _contentController = TextEditingController();
+  final _contentController = _HighlightTextEditingController();
   final _picker = ImagePicker();
 
   final List<XFile> _media = [];
@@ -72,31 +110,68 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       setState(() => _location = '');
       return;
     }
-    final controller = TextEditingController(text: _location);
-    final result = await showDialog<String>(
+    final searchController = TextEditingController();
+    final result = await showModalBottomSheet<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(
-          'Add Location',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(hintText: 'e.g. Dhaka, Bangladesh'),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Add'),
-          ),
-        ],
-      ),
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final query = searchController.text.trim();
+            final results = searchAddresses(query);
+            return DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.65,
+              maxChildSize: 0.9,
+              minChildSize: 0.4,
+              builder: (_, scrollController) => Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: TextField(
+                      controller: searchController,
+                      autofocus: true,
+                      onChanged: (_) => setSheetState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Search district or division...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  if (query.isNotEmpty)
+                    ListTile(
+                      leading: const Icon(Icons.add_location_alt_outlined),
+                      title: Text('Use "$query"'),
+                      onTap: () => Navigator.pop(ctx, query),
+                    ),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollController,
+                      itemCount: results.length,
+                      itemBuilder: (_, i) {
+                        final entry = results[i];
+                        return ListTile(
+                          leading: const Icon(Icons.location_on_outlined),
+                          title: Text(entry.district),
+                          subtitle: Text('${entry.division} Division, ${entry.country}'),
+                          onTap: () => Navigator.pop(ctx, entry.formatted),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
+    searchController.dispose();
     if (result != null && mounted) {
       setState(() => _location = result.trim());
     }
