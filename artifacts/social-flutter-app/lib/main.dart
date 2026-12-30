@@ -350,15 +350,18 @@ class MainApp extends ConsumerWidget {
             : GoogleFonts.ubuntu)(fontWeight: FontWeight.w400, fontSize: 15),
       ),
 
-      // Bottom Navigation Bar
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      // Material 3 Navigation Bar
+      navigationBarTheme: NavigationBarThemeData(
         backgroundColor: bgColor,
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: mutedForeground,
-        type: BottomNavigationBarType.fixed,
+        indicatorColor: AppColors.primary.withValues(alpha: 0.12),
         elevation: 0,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: AppColors.primary);
+          }
+          return IconThemeData(color: mutedForeground);
+        }),
       ),
     );
   }

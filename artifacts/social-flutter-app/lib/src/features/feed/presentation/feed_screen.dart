@@ -54,8 +54,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
             indicatorColor: theme.colorScheme.primary,
             indicatorWeight: 3,
             indicatorSize: TabBarIndicatorSize.label,
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
             dividerColor: Colors.transparent,
           ),
         ),

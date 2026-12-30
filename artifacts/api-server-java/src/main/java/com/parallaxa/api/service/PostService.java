@@ -27,6 +27,7 @@ public class PostService {
     private final NotificationService notificationService;
     private final NotificationRepository notificationRepository;
 
+    @Transactional(readOnly = true)
     public PageResponse<PostDto> getFeed(String userId, int limit) {
         PageRequest pageRequest = PageRequest.of(0, 200); // Fetch top 200 root posts for dynamic ML ranking
         Page<Post> postsPage = postRepository.findByParentPostIsNullAndIsArchivedFalseOrderByCreatedAtDesc(pageRequest);
