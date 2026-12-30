@@ -14,10 +14,12 @@ class FirebaseServices {
     // App Check (bot & abuse protection)
     try {
       await FirebaseAppCheck.instance.activate(
-        androidProvider:
-            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
-        appleProvider:
-            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+        providerApple: kDebugMode
+            ? const AppleDebugProvider()
+            : const AppleAppAttestProvider(),
       );
     } catch (_) {}
 
@@ -53,7 +55,9 @@ class FirebaseServices {
 
   static Future<String?> getFcmToken() async {
     try {
-      return await messaging.getToken();
+      final fidFuture = messaging.onRegistered.first;
+      await messaging.register();
+      return await fidFuture;
     } catch (_) {
       return null;
     }
