@@ -31,46 +31,48 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'YOUR_WEB_API_KEY',
-    appId: 'YOUR_WEB_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-    storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
+    apiKey: 'AIzaSyD_FfV_lZzuQuP8NEXJXwCJVEONrhSBOqI',
+    appId: '1:162832761982:web:3d0b3ba7b566c08f80442f',
+    messagingSenderId: '162832761982',
+    projectId: 'keeapp-23747',
+    authDomain: 'keeapp-23747.firebaseapp.com',
+    storageBucket: 'keeapp-23747.firebasestorage.app',
+    measurementId: 'G-DZT2RL8LQM',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'YOUR_ANDROID_API_KEY',
-    appId: 'YOUR_ANDROID_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
+    apiKey: 'AIzaSyC9KnPE53HoUCGziJcAWjAkAVAioJHoBRo',
+    appId: '1:162832761982:android:9d381122a80f37d880442f',
+    messagingSenderId: '162832761982',
+    projectId: 'keeapp-23747',
+    storageBucket: 'keeapp-23747.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'YOUR_IOS_API_KEY',
-    appId: 'YOUR_IOS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-    iosBundleId: 'com.parallaxa.app',
+    apiKey: 'AIzaSyBKAcGbJGpEJaJArE2U-vemSo8wJs7blDk',
+    appId: '1:162832761982:ios:46d5d7b0575413ec80442f',
+    messagingSenderId: '162832761982',
+    projectId: 'keeapp-23747',
+    storageBucket: 'keeapp-23747.firebasestorage.app',
+    iosBundleId: 'com.parallaxa.social.socialApp',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'YOUR_MACOS_API_KEY',
-    appId: 'YOUR_MACOS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-    iosBundleId: 'com.parallaxa.app',
+    apiKey: 'AIzaSyBKAcGbJGpEJaJArE2U-vemSo8wJs7blDk',
+    appId: '1:162832761982:ios:46d5d7b0575413ec80442f',
+    messagingSenderId: '162832761982',
+    projectId: 'keeapp-23747',
+    storageBucket: 'keeapp-23747.firebasestorage.app',
+    iosBundleId: 'com.parallaxa.social.socialApp',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'YOUR_WINDOWS_API_KEY',
-    appId: 'YOUR_WINDOWS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-    storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
+    apiKey: 'AIzaSyD_FfV_lZzuQuP8NEXJXwCJVEONrhSBOqI',
+    appId: '1:162832761982:web:3d0b3ba7b566c08f80442f',
+    messagingSenderId: '162832761982',
+    projectId: 'keeapp-23747',
+    authDomain: 'keeapp-23747.firebaseapp.com',
+    storageBucket: 'keeapp-23747.firebasestorage.app',
+    measurementId: 'G-DZT2RL8LQM',
   );
 }
