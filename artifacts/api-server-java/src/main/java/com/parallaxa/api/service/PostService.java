@@ -241,6 +241,7 @@ public class PostService {
         return mapToDto(savedPost, userId);
     }
 
+    @Transactional(readOnly = true)
     public PostDto getPost(String postId, String userId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
