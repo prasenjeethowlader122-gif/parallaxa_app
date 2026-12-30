@@ -110,6 +110,10 @@ class PostRepository {
       data: content != null && content.isNotEmpty ? {'content': content} : null,
     );
   }
+
+  Future<void> unrepostPost(String postId) async {
+    await _dio.delete('posts/$postId/repost');
+  }
 }
 
 final postDetailProvider = FutureProvider.family<Post, String>((ref, id) {

@@ -20,6 +20,7 @@ class Post {
   final bool isLiked;
   @JsonKey(defaultValue: false)
   final bool isSaved;
+  final bool isReposted;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -38,6 +39,7 @@ class Post {
     required this.repliesCount,
     this.isLiked = false,
     this.isSaved = false,
+    this.isReposted = false,
     required this.createdAt,
     this.updatedAt,
   });
