@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:intl/intl.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/post_repository.dart';
@@ -126,8 +126,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         title: const Text('Post'),
         centerTitle: true,
         leading: IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
+          icon: const Icon(Symbols.arrow_back_rounded,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.pop(),
@@ -337,8 +336,7 @@ class _ParentPostView extends StatelessWidget {
                           ),
                           if (post.author.isVerified) ...[
                             const SizedBox(width: 4),
-                            const HugeIcon(
-                              icon: HugeIcons.strokeRoundedCheckmarkBadge01,
+                            const Icon(Symbols.verified_rounded,
                               size: 16,
                               color: AppColors.primary,
                             ),
@@ -356,8 +354,7 @@ class _ParentPostView extends StatelessWidget {
                   ),
                 ),
               ),
-              const HugeIcon(
-                icon: HugeIcons.strokeRoundedMoreHorizontal,
+              const Icon(Symbols.more_horiz_rounded,
                 size: 20,
                 color: AppColors.mutedForeground,
               ),
@@ -394,8 +391,7 @@ class _ParentPostView extends StatelessWidget {
                   onTap: onTranslate,
                   child: Row(
                     children: [
-                      const HugeIcon(
-                        icon: HugeIcons.strokeRoundedTranslate,
+                      const Icon(Symbols.translate_rounded,
                         size: 14,
                         color: AppColors.primary,
                       ),
@@ -489,22 +485,19 @@ class _ParentPostView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               IconButton(
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedAiChat01,
+                icon: const Icon(Symbols.smart_toy_rounded,
                   color: AppColors.mutedForeground,
                 ),
                 onPressed: onReply,
               ),
               IconButton(
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedArrowUp01,
+                icon: const Icon(Symbols.arrow_upward_rounded,
                   color: AppColors.mutedForeground,
                 ),
                 onPressed: () {},
               ),
               IconButton(
-                icon: HugeIcon(
-                  icon: HugeIcons.strokeRoundedFavourite,
+                icon: Icon(Symbols.favorite_rounded,
                   color: post.isLiked
                       ? AppColors.like
                       : AppColors.mutedForeground,
@@ -512,8 +505,7 @@ class _ParentPostView extends StatelessWidget {
                 onPressed: () {},
               ),
               IconButton(
-                icon: HugeIcon(
-                  icon: HugeIcons.strokeRoundedBookmark01,
+                icon: Icon(Symbols.bookmark_rounded,
                   color: post.isSaved
                       ? AppColors.saved
                       : AppColors.mutedForeground,
@@ -521,8 +513,7 @@ class _ParentPostView extends StatelessWidget {
                 onPressed: () {},
               ),
               IconButton(
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedShare01,
+                icon: const Icon(Symbols.share_rounded,
                   color: AppColors.mutedForeground,
                 ),
                 onPressed: () {},
@@ -751,8 +742,7 @@ class _CommentItemState extends State<_CommentItem> {
               ),
             ),
             if (post.author.isVerified)
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedCheckmarkBadge01,
+              Icon(Symbols.verified_rounded,
                 size: _isReply ? 12 : 14,
                 color: AppColors.primary,
               ),
@@ -774,8 +764,7 @@ class _CommentItemState extends State<_CommentItem> {
         Row(
           children: [
             _CommentAction(
-              icon: HugeIcon(
-                icon: HugeIcons.strokeRoundedAiChat01,
+              icon: Icon(Symbols.smart_toy_rounded,
                 color: AppColors.mutedForeground,
                 size: _isReply ? 14 : 16,
               ),
@@ -785,8 +774,7 @@ class _CommentItemState extends State<_CommentItem> {
             ),
             const SizedBox(width: 20),
             _CommentAction(
-              icon: HugeIcon(
-                icon: HugeIcons.strokeRoundedFavourite,
+              icon: Icon(Symbols.favorite_rounded,
                 size: _isReply ? 14 : 16,
                 color: post.isLiked ? Colors.red : AppColors.mutedForeground,
               ),
@@ -797,8 +785,7 @@ class _CommentItemState extends State<_CommentItem> {
             ),
             const SizedBox(width: 20),
             _CommentAction(
-              icon: HugeIcon(
-                icon: HugeIcons.strokeRoundedShare01,
+              icon: Icon(Symbols.share_rounded,
                 color: AppColors.mutedForeground,
                 size: _isReply ? 14 : 16,
               ),

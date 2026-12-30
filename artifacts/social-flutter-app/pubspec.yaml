@@ -22,8 +22,6 @@ dependencies:
   rive: ^0.13.15
 
   # Icons
-  cupertino_icons: ^1.0.8
-  hugeicons: ^1.1.7
   material_symbols_icons: ^4.2928.1
   flutter_svg: ^2.6.0
 

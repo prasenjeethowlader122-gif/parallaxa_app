@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/api_client.dart';
@@ -169,8 +169,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: HugeIcon(
-            icon: HugeIcons.strokeRoundedCancel01,
+          icon: Icon(Symbols.close_rounded,
             color: textColor,
             size: 24,
           ),
@@ -389,7 +388,7 @@ class _MediaGrid extends StatelessWidget {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               style: IconButton.styleFrom(backgroundColor: Colors.transparent),
-              icon: const Icon(Icons.close, color: Colors.white, size: 18),
+              icon: const Icon(Symbols.close_rounded, color: Colors.white, size: 18),
               onPressed: () => onRemove(index),
             ),
           ),
@@ -450,21 +449,21 @@ class _Toolbar extends StatelessWidget {
         child: Row(
           children: [
             _ToolbarButton(
-              icon: Icons.image_outlined,
+              icon: Symbols.image_rounded,
               tooltip: 'Add image',
               color: accent,
               onPressed: mediaFull ? null : onPickImage,
             ),
             _ToolbarButton(
-              icon: Icons.camera_alt_outlined,
+              icon: Symbols.photo_camera_rounded,
               tooltip: 'Take photo',
               color: accent,
               onPressed: mediaFull ? null : onTakePhoto,
             ),
             _ToolbarButton(
               icon: isLocationActive
-                  ? Icons.location_off_outlined
-                  : Icons.place_outlined,
+                  ? Symbols.location_off_rounded
+                  : Symbols.location_on_rounded,
               tooltip: isLocationActive ? 'Remove location' : 'Add location',
               color: accent,
               onPressed: onLocationPress,

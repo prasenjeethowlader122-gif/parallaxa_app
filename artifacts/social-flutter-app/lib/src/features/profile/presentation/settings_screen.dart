@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/theme_provider.dart';
 import '../../../core/localization_provider.dart';
@@ -214,8 +214,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: const Text('Settings & Tools'),
         centerTitle: true,
         leading: IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
+          icon: const Icon(Symbols.arrow_back_rounded,
             color: AppColors.foreground,
           ),
           onPressed: () => context.pop(),
@@ -262,8 +261,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                                 if (me.isVerified) ...[
                                   const SizedBox(width: 6),
-                                  const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedTick01,
+                                  const Icon(Symbols.check_rounded,
                                     size: 16,
                                     color: AppColors.verified,
                                   ),
@@ -280,8 +278,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ],
                         ),
                       ),
-                      const HugeIcon(
-                        icon: HugeIcons.strokeRoundedArrowRight01,
+                      const Icon(Symbols.chevron_right_rounded,
                         size: 18,
                         color: AppColors.mutedForeground,
                       ),
@@ -296,7 +293,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             if (me.role == 'admin') ...[
               const _SectionHeader(title: 'Administrative Tools'),
               _SettingsTile(
-                icon: HugeIcons.strokeRoundedSettings02,
+                icon: Symbols.settings_rounded,
                 label: 'User Management',
                 onTap: () => context.push('/admin/users'),
               ),
@@ -305,12 +302,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const _SectionHeader(title: 'Account'),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedEdit01,
+              icon: Symbols.edit_rounded,
               label: 'Edit profile',
               onTap: () => context.push('/profile/edit', extra: me),
             ),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedCheckmarkCircle01,
+              icon: Symbols.check_circle_rounded,
               label: 'Account Verification',
               onTap: () => context.push('/account-verification'),
             ),
@@ -319,12 +316,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const _SectionHeader(title: 'Security & Privacy'),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedLockPassword,
+              icon: Symbols.lock_rounded,
               label: 'Two-Factor Auth',
               onTap: () => context.push('/two-factor-setup'),
             ),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedShield01,
+              icon: Symbols.shield_rounded,
               label: 'Private account',
               trailing: CupertinoSwitch(
                 value: _isPrivate,
@@ -336,7 +333,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const _SectionHeader(title: 'Diagnostics & System Tools'),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedSettings01,
+              icon: Symbols.settings_rounded,
               label: 'Test API Latency (Ping)',
               onTap: _testingLatency ? null : _testApiLatency,
               trailing: _testingLatency
@@ -359,19 +356,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             : (_latency! < 150 ? Colors.green : Colors.orange),
                       ),
                     )
-                  : const HugeIcon(
-                      icon: HugeIcons.strokeRoundedInformationCircle,
+                  : const Icon(Symbols.info_rounded,
                       size: 18,
                       color: AppColors.mutedForeground,
                     ),
             ),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedDelete01,
+              icon: Symbols.delete_rounded,
               label: 'Clear App Cache',
               onTap: _clearCache,
             ),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedDatabase,
+              icon: Symbols.database_rounded,
               label: 'Diagnostics Report',
               onTap: () {
                 showDialog(
@@ -416,7 +412,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const _SectionHeader(title: 'App Settings'),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedPaintBoard,
+              icon: Symbols.palette_rounded,
               label: 'Dark Mode',
               trailing: Consumer(
                 builder: (context, ref, _) {
@@ -433,7 +429,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedGlobal,
+              icon: Symbols.public_rounded,
               label: 'Language',
               trailing: Consumer(
                 builder: (context, ref, _) {
@@ -461,7 +457,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const _SectionHeader(title: 'Support & About'),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedHelpCircle,
+              icon: Symbols.help_rounded,
               label: 'Help & Support',
               onTap: () {
                 showDialog(
@@ -482,7 +478,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               },
             ),
             _SettingsTile(
-              icon: HugeIcons.strokeRoundedInformationCircle,
+              icon: Symbols.info_rounded,
               label: 'About',
               onTap: () {
                 showAboutDialog(
@@ -506,8 +502,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   borderRadius: BorderRadius.circular(12),
                   side: const BorderSide(color: AppColors.border, width: 0.5),
                 ),
-                leading: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedLogout01,
+                leading: const Icon(Symbols.logout_rounded,
                   color: AppColors.destructive,
                 ),
                 title: const Text(
@@ -579,7 +574,7 @@ class _SettingsTile extends StatelessWidget {
       tileColor: AppColors.card,
       leading: icon is IconData
           ? Icon(icon as IconData, color: AppColors.foreground, size: 22)
-          : HugeIcon(icon: icon, color: AppColors.foreground, size: 22),
+          : Icon(icon, color: AppColors.foreground, size: 22),
       title: Text(
         label,
         style: const TextStyle(
@@ -590,8 +585,7 @@ class _SettingsTile extends StatelessWidget {
       ),
       trailing:
           trailing ??
-          const HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowRight01,
+          const Icon(Symbols.chevron_right_rounded,
             size: 16,
             color: AppColors.mutedForeground,
           ),

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
@@ -142,8 +142,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     color: AppColors.muted,
                     child: _newCoverUrl != null
                         ? Image.file(File(_newCoverUrl!), fit: BoxFit.cover)
-                        : const HugeIcon(
-                            icon: HugeIcons.strokeRoundedCamera01,
+                        : const Icon(Symbols.photo_camera_rounded,
                             color: AppColors.mutedForeground,
                           ),
                   ),
@@ -151,8 +150,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     child: Container(
                       color: Colors.black.withValues(alpha: 0.2),
                       child: const Center(
-                        child: HugeIcon(
-                          icon: HugeIcons.strokeRoundedCamera01,
+                        child: Icon(Symbols.photo_camera_rounded,
                           color: Colors.white,
                           size: 30,
                         ),
@@ -193,8 +191,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         child:
                             _newAvatarUrl == null &&
                                 widget.user.avatarUrl == null
-                            ? const HugeIcon(
-                                icon: HugeIcons.strokeRoundedUser,
+                            ? const Icon(Symbols.person_rounded,
                                 size: 50,
                                 color: AppColors.mutedForeground,
                               )
@@ -208,8 +205,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         color: Colors.black.withValues(alpha: 0.3),
                         shape: BoxShape.circle,
                       ),
-                      child: const HugeIcon(
-                        icon: HugeIcons.strokeRoundedCamera01,
+                      child: const Icon(Symbols.photo_camera_rounded,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -225,20 +221,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 children: [
                   FloatingLabelInput(
                     label: 'Display Name',
-                    icon: HugeIcons.strokeRoundedUser,
+                    icon: Symbols.person_rounded,
                     controller: _displayNameController,
                   ),
                   const SizedBox(height: 16),
                   FloatingLabelInput(
                     label: 'Bio',
-                    icon: HugeIcons.strokeRoundedChat01,
+                    icon: Symbols.chat_bubble_rounded,
                     controller: _bioController,
                     maxLines: 3,
                   ),
                   const SizedBox(height: 16),
                   FloatingLabelInput(
                     label: 'Website',
-                    icon: HugeIcons.strokeRoundedLink01,
+                    icon: Symbols.link_rounded,
                     controller: _websiteController,
                   ),
                 ],

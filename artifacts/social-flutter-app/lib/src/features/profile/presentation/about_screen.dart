@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/app_colors.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -54,17 +54,17 @@ class AboutScreen extends StatelessWidget {
             ),
             SizedBox(height: 12),
             _DeveloperInfoRow(
-              icon: HugeIcons.strokeRoundedUser,
+              icon: Symbols.person_rounded,
               label: 'Name',
               value: 'Prasenjeet Howlader',
             ),
             _DeveloperInfoRow(
-              icon: HugeIcons.strokeRoundedMail01,
+              icon: Symbols.mail_rounded,
               label: 'Contact',
               value: 'contact@prasenjeet.dev',
             ),
             _DeveloperInfoRow(
-              icon: HugeIcons.strokeRoundedGlobe,
+              icon: Symbols.public_rounded,
               label: 'Website',
               value: 'https://prasenjeet.dev',
             ),
@@ -101,7 +101,7 @@ class _DeveloperInfoRow extends StatelessWidget {
         children: [
           icon is IconData
               ? Icon(icon as IconData, size: 20, color: AppColors.primary)
-              : HugeIcon(icon: icon, size: 20, color: AppColors.primary),
+              : Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 12),
           Text(
             '$label: ',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:intl/intl.dart';
 import '../data/message_repository.dart';
 import '../domain/message.dart';
@@ -113,8 +113,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         elevation: 0,
         titleSpacing: 0,
         leading: IconButton(
-          icon: HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
+          icon: Icon(Symbols.arrow_back_rounded,
             color: Theme.of(context).brightness == Brightness.dark
                 ? Colors.white
                 : Colors.black,
@@ -133,8 +132,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         actions: [
           IconButton(
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedCall,
+            icon: Icon(Symbols.call_rounded,
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.white
                   : Colors.black,
@@ -142,8 +140,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             onPressed: () {},
           ),
           IconButton(
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedVideo02,
+            icon: Icon(Symbols.videocam_rounded,
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.white
                   : Colors.black,
@@ -151,8 +148,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             onPressed: () {},
           ),
           IconButton(
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedSettings02,
+            icon: Icon(Symbols.settings_rounded,
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.white
                   : Colors.black,
@@ -243,8 +239,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         color: Color(0xFF0095F6),
                         shape: BoxShape.circle,
                       ),
-                      child: const HugeIcon(
-                        icon: HugeIcons.strokeRoundedSent,
+                      child: const Icon(Symbols.send_rounded,
                         color: Colors.white,
                         size: 20,
                       ),

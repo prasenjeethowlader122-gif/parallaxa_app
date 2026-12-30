@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../core/app_colors.dart';
 import '../features/auth/data/auth_provider.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -214,8 +214,7 @@ class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       leading: Builder(
         builder: (context) => IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedMenu01,
+          icon: const Icon(Symbols.menu_rounded,
             color: AppColors.textPrimary,
             size: 22,
           ),
@@ -245,8 +244,7 @@ class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
             ]
           : [
               IconButton(
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedSearch01,
+                icon: const Icon(Symbols.search_rounded,
                   color: AppColors.textPrimary,
                   size: 22,
                 ),
@@ -256,8 +254,7 @@ class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
                 icon: Badge(
                   isLabelVisible: unreadCount > 0,
                   label: Text('$unreadCount'),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedNotification01,
+                  child: const Icon(Symbols.notifications_rounded,
                     color: AppColors.textPrimary,
                     size: 22,
                   ),
@@ -320,50 +317,50 @@ class _AppDrawer extends StatelessWidget {
                 ),
                 children: [
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedHome01,
+                    icon: Symbols.home_rounded,
                     label: 'Home',
                     isActive: location == '/feed',
                     onTap: () => _navigate(context, '/feed'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedSearch01,
+                    icon: Symbols.search_rounded,
                     label: 'Explore',
                     isActive: location == '/explore',
                     onTap: () => _navigate(context, '/explore'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedNotification01,
+                    icon: Symbols.notifications_rounded,
                     label: 'Notifications',
                     isActive: location == '/notifications',
                     onTap: () => _navigate(context, '/notifications'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedChat01,
+                    icon: Symbols.chat_bubble_rounded,
                     label: 'Messages',
                     isActive: location == '/messages',
                     onTap: () => _navigate(context, '/messages'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedUser,
+                    icon: Symbols.person_rounded,
                     label: 'Profile',
                     isActive: location == '/profile',
                     onTap: () => _navigate(context, '/profile'),
                   ),
                   const Divider(color: AppColors.border, height: 24),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedBookmark01,
+                    icon: Symbols.bookmark_rounded,
                     label: 'Bookmarks',
                     isActive: location == '/bookmarks',
                     onTap: () => _navigate(context, '/bookmarks', push: true),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedSettings01,
+                    icon: Symbols.settings_rounded,
                     label: 'Settings',
                     isActive: location == '/settings',
                     onTap: () => _navigate(context, '/settings', push: true),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedInformationCircle,
+                    icon: Symbols.info_rounded,
                     label: 'About',
                     isActive: location == '/about',
                     onTap: () => _navigate(context, '/about', push: true),
@@ -433,7 +430,7 @@ class _DrawerItem extends StatelessWidget {
         ),
         child: Row(
           children: [
-            HugeIcon(icon: icon, size: 26, color: AppColors.textPrimary),
+            Icon(icon, size: 26, color: AppColors.textPrimary),
             const SizedBox(width: 20),
             Text(
               label,

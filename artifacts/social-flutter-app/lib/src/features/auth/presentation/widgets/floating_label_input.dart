@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/app_colors.dart';
 
 class FloatingLabelInput extends StatefulWidget {
@@ -175,8 +175,7 @@ class _FloatingLabelInputState extends State<FloatingLabelInput>
                                         : AppColors.slate500),
                               size: 20,
                             )
-                          : HugeIcon(
-                              icon: widget.icon,
+                          : Icon(widget.icon,
                               color: widget.isAuthStyle
                                   ? Colors.black
                                   : (isFocused
@@ -282,8 +281,7 @@ class _FloatingLabelInputState extends State<FloatingLabelInput>
             padding: const EdgeInsets.only(top: 6, left: 4),
             child: Row(
               children: [
-                const HugeIcon(
-                  icon: HugeIcons.strokeRoundedAlertCircle,
+                const Icon(Symbols.error_rounded,
                   color: Color(0xFFDC2626),
                   size: 14,
                 ),

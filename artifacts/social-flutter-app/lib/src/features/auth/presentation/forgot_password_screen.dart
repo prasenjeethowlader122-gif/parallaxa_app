@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 import '../data/auth_repository.dart';
 import '../../../core/app_colors.dart';
@@ -121,8 +121,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const HugeIcon(
-                  icon: HugeIcons.strokeRoundedCheckmarkCircle01,
+                const Icon(Symbols.check_circle_rounded,
                   size: 80,
                   color: Colors.green,
                 ),
@@ -169,8 +168,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
+          icon: const Icon(Symbols.arrow_back_rounded,
             color: AppColors.slate900,
           ),
           onPressed: () => context.pop(),
@@ -226,7 +224,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               if (!_showTokenInput)
                 FloatingLabelInput(
                   label: "Email Address",
-                  icon: HugeIcons.strokeRoundedMail01,
+                  icon: Symbols.mail_rounded,
                   controller: _emailController,
                   error: _errors['email'],
                   keyboardType: TextInputType.emailAddress,
@@ -238,7 +236,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               else ...[
                 FloatingLabelInput(
                   label: "Reset Token",
-                  icon: HugeIcons.strokeRoundedTicket01,
+                  icon: Symbols.confirmation_number_rounded,
                   controller: _tokenController,
                   error: _errors['token'],
                   textInputAction: TextInputAction.next,
@@ -247,7 +245,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
                 FloatingLabelInput(
                   label: "New Password",
-                  icon: HugeIcons.strokeRoundedLockPassword,
+                  icon: Symbols.lock_rounded,
                   controller: _passwordController,
                   error: _errors['password'],
                   secureTextEntry: !_showPassword,
@@ -258,10 +256,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   right: IconButton(
                     onPressed: () =>
                         setState(() => _showPassword = !_showPassword),
-                    icon: HugeIcon(
-                      icon: _showPassword
-                          ? HugeIcons.strokeRoundedViewOffSlash
-                          : HugeIcons.strokeRoundedView,
+                    icon: Icon(_showPassword
+                          ? Symbols.visibility_off_rounded
+                          : Symbols.visibility_rounded,
                       color: AppColors.slate500,
                       size: 18,
                     ),
