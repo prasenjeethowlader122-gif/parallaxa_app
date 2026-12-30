@@ -445,7 +445,12 @@ export const AdminPage: React.FC = () => {
                 <div className="flex items-center gap-2 flex-wrap">
                   <select
                     value={u.role || (u.isAdmin ? 'admin' : 'user')}
-                    onChange={(e) => changeRole(u.id, e.target.value as any)}
+                    onChange={(e) => {
+                      const role = e.target.value;
+                      if (role === 'user' || role === 'moderator' || role === 'admin') {
+                        changeRole(u.id, role);
+                      }
+                    }}
                     className="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] cursor-pointer"
                   >
                     <option value="user">User</option>

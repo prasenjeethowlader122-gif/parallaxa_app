@@ -10,7 +10,13 @@ export const ChatPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const participantName = (location.state as any)?.name || 'Chat';
+  const participantName =
+    typeof location.state === 'object' &&
+    location.state !== null &&
+    'name' in location.state &&
+    typeof location.state.name === 'string'
+      ? location.state.name
+      : 'Chat';
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');

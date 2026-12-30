@@ -498,10 +498,14 @@ final searchUsersProvider = FutureProvider.family<List<UserSummary>, String>((
     'search',
     queryParameters: {'q': query, 'type': 'users'},
   );
-  final users = (response.data['users'] as List)
-      .map((u) => UserSummary.fromJson(u))
+  final data = response.data;
+  if (data is! Map) return [];
+  final rawUsers = data['users'];
+  if (rawUsers is! List) return [];
+  return rawUsers
+      .whereType<Map>()
+      .map((u) => UserSummary.fromJson(Map<String, dynamic>.from(u)))
       .toList();
-  return users;
 });
 
 class _MentionSuggestions extends ConsumerWidget {

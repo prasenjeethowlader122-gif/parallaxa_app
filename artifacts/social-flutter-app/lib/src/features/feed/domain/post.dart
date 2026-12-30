@@ -16,7 +16,9 @@ class Post {
   final int likesCount;
   final int repostsCount;
   final int repliesCount;
+  @JsonKey(defaultValue: false)
   final bool isLiked;
+  @JsonKey(defaultValue: false)
   final bool isSaved;
   final DateTime createdAt;
   final DateTime? updatedAt;
@@ -34,8 +36,8 @@ class Post {
     required this.likesCount,
     required this.repostsCount,
     required this.repliesCount,
-    required this.isLiked,
-    required this.isSaved,
+    this.isLiked = false,
+    this.isSaved = false,
     required this.createdAt,
     this.updatedAt,
   });
@@ -50,6 +52,7 @@ class UserSummary {
   final String username;
   final String displayName;
   final String? avatarUrl;
+  @JsonKey(defaultValue: false)
   final bool isVerified;
   @JsonKey(defaultValue: false)
   final bool isFollowing;
@@ -61,7 +64,7 @@ class UserSummary {
     required this.username,
     required this.displayName,
     this.avatarUrl,
-    required this.isVerified,
+    this.isVerified = false,
     this.isFollowing = false,
     this.hasStory = false,
     this.hasUnviewedStory = false,

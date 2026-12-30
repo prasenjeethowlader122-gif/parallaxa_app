@@ -23,8 +23,8 @@ Post _$PostFromJson(Map<String, dynamic> json) => Post(
   likesCount: (json['likesCount'] as num).toInt(),
   repostsCount: (json['repostsCount'] as num).toInt(),
   repliesCount: (json['repliesCount'] as num).toInt(),
-  isLiked: json['isLiked'] as bool,
-  isSaved: json['isSaved'] as bool,
+  isLiked: json['isLiked'] as bool? ?? false,
+  isSaved: json['isSaved'] as bool? ?? false,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: json['updatedAt'] == null
       ? null
@@ -55,7 +55,7 @@ UserSummary _$UserSummaryFromJson(Map<String, dynamic> json) => UserSummary(
   username: json['username'] as String,
   displayName: json['displayName'] as String,
   avatarUrl: json['avatarUrl'] as String?,
-  isVerified: json['isVerified'] as bool,
+  isVerified: json['isVerified'] as bool? ?? false,
   isFollowing: json['isFollowing'] as bool? ?? false,
   hasStory: json['hasStory'] as bool? ?? false,
   hasUnviewedStory: json['hasUnviewedStory'] as bool? ?? false,
