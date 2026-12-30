@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'src/core/firebase_services.dart';
 import 'src/routing/app_router.dart';
 import 'src/core/api_client.dart';
 import 'src/core/storage_service.dart';
@@ -23,6 +24,7 @@ void _recordCrash(Object error, StackTrace? stack) {
   final entry = '$error\n\n${stack ?? StackTrace.current}';
   final prev = crashLogNotifier.value;
   crashLogNotifier.value = prev == null ? entry : '$prev\n\n---\n\n$entry';
+  FirebaseServices.recordError(error, stack);
 }
 
 void main() async {
@@ -32,6 +34,7 @@ void main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    await FirebaseServices.initialize();
   } catch (e, st) {
     _recordCrash(e, st);
   }
