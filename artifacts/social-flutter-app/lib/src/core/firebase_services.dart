@@ -21,13 +21,17 @@ class FirebaseServices {
             ? const AppleDebugProvider()
             : const AppleAppAttestProvider(),
       );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('FirebaseAppCheck.activate failed: $e');
+    }
 
     // Crashlytics collection (disabled in debug by default)
     try {
       await FirebaseCrashlytics.instance
           .setCrashlyticsCollectionEnabled(!kDebugMode);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('FirebaseCrashlytics setup failed: $e');
+    }
 
     // Push notifications permission (non-blocking)
     try {
@@ -36,7 +40,9 @@ class FirebaseServices {
         badge: true,
         sound: true,
       );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('FirebaseMessaging.requestPermission failed: $e');
+    }
   }
 
   static void recordError(
@@ -50,7 +56,9 @@ class FirebaseServices {
         stack ?? StackTrace.current,
         fatal: fatal,
       );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('FirebaseCrashlytics.recordError failed: $e');
+    }
   }
 
   static Future<String?> getFcmToken() async {
@@ -58,7 +66,8 @@ class FirebaseServices {
       final fidFuture = messaging.onRegistered.first;
       await messaging.register();
       return await fidFuture;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('FirebaseMessaging.register failed: $e');
       return null;
     }
   }
