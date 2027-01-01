@@ -728,8 +728,6 @@ class _CommentItem extends ConsumerStatefulWidget {
 }
 
 class _CommentItemState extends ConsumerState<_CommentItem> {
-  bool _showAll = false;
-
   bool get _isReply => widget.depth > 0;
   double get _avatarSize => _isReply ? replyAvatarSize : parentAvatarSize;
   double get _topPad => _isReply ? 12 : 14;
@@ -752,7 +750,7 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
         orElse: () => const [],
       );
     }
-    final visible = _showAll ? replies : replies.take(1).toList();
+    final visible = replies.take(1).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -830,10 +828,10 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
               bottom: 8,
             ),
             child: GestureDetector(
-              onTap: () => setState(() => _showAll = !_showAll),
-              child: Text(
-                _showAll ? 'See less' : 'See more',
-                style: const TextStyle(
+              onTap: () => context.push('/post/${post.id}'),
+              child: const Text(
+                'See more',
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: AppColors.primary,
