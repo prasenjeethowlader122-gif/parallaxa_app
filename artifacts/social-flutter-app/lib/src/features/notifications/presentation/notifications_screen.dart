@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import '../data/notification_repository.dart';
@@ -60,18 +60,17 @@ class NotificationsScreen extends ConsumerWidget {
         ),
       ),
       data: (page) {
-        if (page.notifications.isEmpty) {
-          return Center(
+        if (page.items.isEmpty) {
+          return const Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const HugeIcon(
-                  icon: HugeIcons.strokeRoundedNotification01,
+                Icon(Symbols.notifications_rounded,
                   size: 52,
                   color: AppColors.mutedForeground,
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 16),
+                Text(
                   'No notifications yet',
                   style: TextStyle(
                     fontSize: 17,
@@ -79,8 +78,8 @@ class NotificationsScreen extends ConsumerWidget {
                     color: AppColors.foreground,
                   ),
                 ),
-                const SizedBox(height: 6),
-                const Text(
+                SizedBox(height: 6),
+                Text(
                   'When people like or comment on your posts,\nyou\'ll see it here.',
                   style: TextStyle(
                     fontSize: 14,
@@ -100,9 +99,9 @@ class NotificationsScreen extends ConsumerWidget {
             ref.invalidate(notificationsProvider);
           },
           child: ListView.builder(
-            itemCount: page.notifications.length,
+            itemCount: page.items.length,
             itemBuilder: (context, i) {
-              final n = page.notifications[i];
+              final n = page.items[i];
               return _NotificationRow(
                 notification: n,
                 actionText: _actionText(n.type),
@@ -151,8 +150,7 @@ class _NotificationRow extends ConsumerWidget {
                 ? CachedNetworkImageProvider(n.fromUser.avatarUrl!)
                 : null,
             child: n.fromUser.avatarUrl == null
-                ? const HugeIcon(
-                    icon: HugeIcons.strokeRoundedUser,
+                ? const Icon(Symbols.person_rounded,
                     color: AppColors.mutedForeground,
                     size: 22,
                   )

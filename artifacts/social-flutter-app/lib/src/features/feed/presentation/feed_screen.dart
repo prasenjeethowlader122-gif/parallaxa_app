@@ -54,8 +54,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
             indicatorColor: theme.colorScheme.primary,
             indicatorWeight: 3,
             indicatorSize: TabBarIndicatorSize.label,
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
             dividerColor: Colors.transparent,
           ),
         ),
@@ -109,7 +107,7 @@ class _FeedList extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Symbols.wifi_off,
+                Symbols.wifi_off_rounded,
                 size: 44,
                 color: theme.colorScheme.onSurfaceVariant.withValues(
                   alpha: 0.5,
@@ -148,7 +146,7 @@ class _FeedList extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Symbols.notes,
+                    Symbols.notes_rounded,
                     size: 48,
                     color: theme.colorScheme.onSurfaceVariant.withValues(
                       alpha: 0.3,

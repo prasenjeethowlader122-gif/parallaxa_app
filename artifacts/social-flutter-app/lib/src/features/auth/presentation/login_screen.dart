@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_provider.dart';
@@ -152,7 +151,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       body: SafeArea(
@@ -166,14 +164,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
               // Logo
               Center(
-                child: SvgPicture.asset(
-                  'assets/images/parallaxa-logo.svg',
-                  width: (screenWidth - 80).clamp(120.0, 200.0),
-                  height: 76,
-                  fit: BoxFit.contain,
-                  colorFilter: ColorFilter.mode(
-                    theme.colorScheme.primary,
-                    BlendMode.srcIn,
+                child: Text(
+                  'Kee',
+                  style: TextStyle(
+                    fontSize: 36,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: theme.colorScheme.primary,
                   ),
                 ),
               ),
@@ -214,7 +211,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Symbols.error, color: Colors.black, size: 20),
+                      const Icon(Symbols.error_rounded, color: Colors.black, size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -237,7 +234,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 opacity: _showTotpInput ? 0.45 : 1.0,
                 child: FloatingLabelInput(
                   label: "Email Address",
-                  icon: Symbols.mail,
+                  icon: Symbols.mail_rounded,
                   controller: _emailController,
                   error: _errors['email'],
                   keyboardType: TextInputType.emailAddress,
@@ -253,7 +250,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 opacity: _showTotpInput ? 0.45 : 1.0,
                 child: FloatingLabelInput(
                   label: "Password",
-                  icon: Symbols.lock,
+                  icon: Symbols.lock_rounded,
                   controller: _passwordController,
                   error: _errors['password'],
                   secureTextEntry: !_showPassword,
@@ -271,8 +268,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         setState(() => _showPassword = !_showPassword),
                     icon: Icon(
                       _showPassword
-                          ? Symbols.visibility_off
-                          : Symbols.visibility,
+                          ? Symbols.visibility_off_rounded
+                          : Symbols.visibility_rounded,
                       color: _errors['password'] != null
                           ? theme.colorScheme.error
                           : theme.colorScheme.onSurfaceVariant,
@@ -308,7 +305,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               if (_showTotpInput) ...[
                 FloatingLabelInput(
                   label: "6-digit 2FA Code",
-                  icon: Symbols.shield,
+                  icon: Symbols.shield_rounded,
                   controller: _totpController,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
@@ -394,7 +391,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Symbols.person,
+                        Symbols.person_rounded,
                         size: 20,
                         color: theme.colorScheme.onSurface,
                       ),

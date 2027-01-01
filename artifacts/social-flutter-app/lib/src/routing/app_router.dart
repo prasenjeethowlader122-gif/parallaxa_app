@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../core/analytics_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../core/app_colors.dart';
 import '../features/auth/data/auth_provider.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -10,6 +11,7 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/profile/presentation/profile_screen.dart' as profile;
+import '../features/profile/presentation/follow_list_screen.dart';
 import '../features/feed/presentation/feed_screen.dart' as feed;
 import '../features/feed/presentation/create_post_screen.dart';
 import '../features/search/presentation/explore_screen.dart' as search;
@@ -79,6 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final notifier = RouterNotifier(ref);
 
   return GoRouter(
+    observers: [AnalyticsService.observer],
     initialLocation: '/splash',
     refreshListenable: notifier,
     redirect: notifier.redirect,
@@ -125,6 +128,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/user/:userId',
         builder: (_, state) =>
             profile.ProfileScreen(userId: state.pathParameters['userId']!),
+      ),
+      GoRoute(
+        path: '/user/:userId/follows',
+        builder: (_, state) {
+          final tabParam = state.uri.queryParameters['tab'];
+          final initialTab = tabParam == 'followers' ? 1 : 0;
+          return FollowListScreen(
+            userId: state.pathParameters['userId']!,
+            initialTab: initialTab,
+          );
+        },
       ),
       GoRoute(
         path: '/profile/edit',
@@ -174,18 +188,20 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 // ─── Main Shell ──────────────────────────────────────────────────────────────
 
-class _MainShell extends StatelessWidget {
+class _MainShell extends ConsumerWidget {
   final String location;
   final Widget child;
 
   const _MainShell({required this.location, required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isGuest = ref.watch(authStateProvider).isGuest;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: _ParallaxaAppBar(location: location),
-      drawer: _AppDrawer(location: location),
+      appBar: _ParallaxaAppBar(isGuest: isGuest, unreadCount: 0),
+      drawer: _AppDrawer(location: location, isGuest: isGuest),
       body: child,
     );
   }
@@ -194,9 +210,10 @@ class _MainShell extends StatelessWidget {
 // ─── App Bar ─────────────────────────────────────────────────────────────────
 
 class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String location;
+  final bool isGuest;
+  final int unreadCount;
 
-  const _ParallaxaAppBar({required this.location});
+  const _ParallaxaAppBar({required this.isGuest, required this.unreadCount});
 
   @override
   Size get preferredSize => const Size.fromHeight(56);
@@ -211,8 +228,7 @@ class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       leading: Builder(
         builder: (context) => IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedMenu01,
+          icon: const Icon(Symbols.menu_rounded,
             color: AppColors.textPrimary,
             size: 22,
           ),
@@ -221,38 +237,46 @@ class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: SvgPicture.asset(
         'assets/images/text-logo-dark.svg',
-        height: 26,
-        width: 148,
+        height: 24,
+        width: 136,
         fit: BoxFit.contain,
         colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
       ),
-      actions: [
-        IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedSearch01,
-            color: AppColors.textPrimary,
-            size: 22,
-          ),
-          onPressed: () => context.go('/explore'),
-        ),
-        IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedNotification01,
-            color: AppColors.textPrimary,
-            size: 22,
-          ),
-          onPressed: () => context.go('/notifications'),
-        ),
-        IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedChat01,
-            color: AppColors.textPrimary,
-            size: 22,
-          ),
-          onPressed: () => context.go('/messages'),
-        ),
-        const SizedBox(width: 4),
-      ],
+      actions: isGuest
+          ? [
+              TextButton(
+                onPressed: () => context.go('/login'),
+                child: const Text(
+                  'Sign in',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ]
+          : [
+              IconButton(
+                icon: const Icon(Symbols.search_rounded,
+                  color: AppColors.textPrimary,
+                  size: 22,
+                ),
+                onPressed: () => context.go('/explore'),
+              ),
+              IconButton(
+                icon: Badge(
+                  isLabelVisible: unreadCount > 0,
+                  label: Text('$unreadCount'),
+                  child: const Icon(Symbols.notifications_rounded,
+                    color: AppColors.textPrimary,
+                    size: 22,
+                  ),
+                ),
+                onPressed: () => context.go('/notifications'),
+              ),
+              const SizedBox(width: 4),
+            ],
     );
   }
 }
@@ -261,46 +285,45 @@ class _ParallaxaAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 class _AppDrawer extends StatelessWidget {
   final String location;
+  final bool isGuest;
 
-  const _AppDrawer({required this.location});
+  const _AppDrawer({required this.location, required this.isGuest});
+
+  void _navigate(BuildContext context, String route, {bool push = false}) {
+    Navigator.of(context).pop();
+    if (push) {
+      context.push(route);
+    } else {
+      context.go(route);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Drawer(
       backgroundColor: AppColors.background,
       width: 300,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowLeft01,
-                      color: AppColors.textPrimary,
-                      size: 22,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                    padding: EdgeInsets.zero,
-                  ),
-                  const SizedBox(width: 8),
-                  SvgPicture.asset(
-                    'assets/images/text-logo-dark.svg',
-                    height: 26,
-                    width: 148,
-                    fit: BoxFit.contain,
-                    colorFilter: const ColorFilter.mode(
-                      Colors.black,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ],
+              child: SvgPicture.asset(
+                'assets/images/text-logo-dark.svg',
+                height: 26,
+                width: 148,
+                fit: BoxFit.contain,
+                colorFilter: const ColorFilter.mode(
+                  Colors.black,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
             const Divider(color: AppColors.border, height: 1),
+
+            // Scrollable menu items
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(
@@ -309,111 +332,85 @@ class _AppDrawer extends StatelessWidget {
                 ),
                 children: [
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedHome01,
-                    activeIcon: HugeIcons.strokeRoundedHome01,
+                    icon: Symbols.home_rounded,
                     label: 'Home',
                     isActive: location == '/feed',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.go('/feed');
-                    },
+                    onTap: () => _navigate(context, '/feed'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedSearch01,
-                    activeIcon: HugeIcons.strokeRoundedSearch01,
+                    icon: Symbols.search_rounded,
                     label: 'Explore',
                     isActive: location == '/explore',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.go('/explore');
-                    },
+                    onTap: () => _navigate(context, '/explore'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedNotification01,
-                    activeIcon: HugeIcons.strokeRoundedNotification01,
+                    icon: Symbols.notifications_rounded,
                     label: 'Notifications',
                     isActive: location == '/notifications',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.go('/notifications');
-                    },
+                    onTap: () => _navigate(context, '/notifications'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedChat01,
-                    activeIcon: HugeIcons.strokeRoundedChat01,
+                    icon: Symbols.chat_bubble_rounded,
                     label: 'Messages',
                     isActive: location == '/messages',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.go('/messages');
-                    },
+                    onTap: () => _navigate(context, '/messages'),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedUser,
-                    activeIcon: HugeIcons.strokeRoundedUser,
+                    icon: Symbols.person_rounded,
                     label: 'Profile',
                     isActive: location == '/profile',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.go('/profile');
-                    },
+                    onTap: () => _navigate(context, '/profile'),
                   ),
                   const Divider(color: AppColors.border, height: 24),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedBookmark01,
-                    activeIcon: HugeIcons.strokeRoundedBookmark01,
+                    icon: Symbols.bookmark_rounded,
                     label: 'Bookmarks',
                     isActive: location == '/bookmarks',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.push('/bookmarks');
-                    },
+                    onTap: () => _navigate(context, '/bookmarks', push: true),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedSettings01,
-                    activeIcon: HugeIcons.strokeRoundedSettings01,
+                    icon: Symbols.settings_rounded,
                     label: 'Settings',
                     isActive: location == '/settings',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.push('/settings');
-                    },
+                    onTap: () => _navigate(context, '/settings', push: true),
                   ),
                   _DrawerItem(
-                    icon: HugeIcons.strokeRoundedInformationCircle,
-                    activeIcon: HugeIcons.strokeRoundedInformationCircle,
+                    icon: Symbols.info_rounded,
                     label: 'About',
                     isActive: location == '/about',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.push('/about');
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        context.push('/create-post');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: const StadiumBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        elevation: 0,
-                      ),
-                      child: const Text(
-                        'Post',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+                    onTap: () => _navigate(context, '/about', push: true),
                   ),
                 ],
+              ),
+            ),
+
+            // Fixed footer: divider + Post button
+            const Divider(color: AppColors.border, height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => _navigate(
+                    context,
+                    isGuest ? '/login' : '/create-post',
+                    push: true,
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    isGuest ? 'Sign in to post' : 'Post',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -425,14 +422,12 @@ class _AppDrawer extends StatelessWidget {
 
 class _DrawerItem extends StatelessWidget {
   final dynamic icon;
-  final dynamic activeIcon;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
 
   const _DrawerItem({
     required this.icon,
-    required this.activeIcon,
     required this.label,
     required this.isActive,
     required this.onTap,
@@ -443,15 +438,17 @@ class _DrawerItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
-      child: Padding(
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: isActive
+              ? AppColors.textPrimary.withValues(alpha: 0.06)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+        ),
         child: Row(
           children: [
-            HugeIcon(
-              icon: isActive ? activeIcon : icon,
-              size: 26,
-              color: AppColors.textPrimary,
-            ),
+            Icon(icon, size: 26, color: AppColors.textPrimary),
             const SizedBox(width: 20),
             Text(
               label,

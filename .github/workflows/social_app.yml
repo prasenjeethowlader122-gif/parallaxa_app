@@ -24,12 +24,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.44.0'
           channel: 'stable'
-          # You can specify a version if needed, e.g., flutter-version: '3.19.0'
+          cache: true
 
       - name: Install dependencies
         working-directory: artifacts/social-flutter-app
@@ -53,13 +55,15 @@ jobs:
 
       - name: Build APK
         working-directory: artifacts/social-flutter-app
-        run: flutter build apk --release
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }}
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-apk
-          path: artifacts/social-flutter-app/build/app/outputs/flutter-apk/app-release.apk
+          path: artifacts/social-flutter-app/build/app/outputs/flutter-apk/*.apk
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')

@@ -19,6 +19,7 @@ class AppColors {
   // Shared semantic colors
   static const Color like = Color(0xFFF91880);
   static const Color saved = Color(0xFF1D9BF0);
+  static const Color repost = Color(0xFF00BA7C);
   static const Color verified = Color(0xFF1D9BF0);
   static const Color online = Color(0xFF58C322);
 

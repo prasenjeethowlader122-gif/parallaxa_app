@@ -41,6 +41,13 @@ public class AuthService {
             String dateOfBirthStr,
             MultipartFile faceImage
     ) {
+        if (username == null || username.isBlank()
+                || email == null || email.isBlank()
+                || password == null || password.isBlank()
+                || displayName == null || displayName.isBlank()) {
+            throw new IllegalArgumentException("username, email, password, and displayName are required");
+        }
+
         String normalizedEmail    = email.trim().toLowerCase();
         String normalizedUsername = username.trim().toLowerCase();
 
@@ -60,7 +67,9 @@ public class AuthService {
         if (faceImage != null && !faceImage.isEmpty()) {
             try {
                 avatarUrl = fileUploadService.uploadFile(faceImage);
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                log.warn("Failed to upload face image during registration", e);
+            }
         }
 
         var user = User.builder()

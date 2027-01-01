@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_provider.dart';
@@ -131,6 +130,37 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         _step++;
         _errors = {};
       });
+      if (_step == 4 &&
+          _usernameController.text.trim().isEmpty &&
+          _usernameSuggestions.isEmpty) {
+        _fetchInitialUsernameSuggestions();
+      }
+    }
+  }
+
+  Future<void> _fetchInitialUsernameSuggestions() async {
+    String base = _displayNameController.text
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9_]'), '');
+    if (base.length < 3) {
+      base = _emailController.text
+          .trim()
+          .split('@')
+          .first
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9_]'), '');
+    }
+    if (base.length < 3) return;
+
+    try {
+      final authRepo = ref.read(authRepositoryProvider);
+      final suggestions = await authRepo.suggestUsernames(base);
+      if (mounted && _usernameController.text.trim().isEmpty) {
+        setState(() => _usernameSuggestions = suggestions);
+      }
+    } catch (e) {
+      debugPrint('Error fetching initial username suggestions: $e');
     }
   }
 
@@ -235,7 +265,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
         if (e is DioException) {
           final data = e.response?.data;
-          errorMessage = data?['message'] ?? data?['error'] ?? errorMessage;
+          if (data is Map) {
+            final raw = data['message'] ?? data['error'];
+            if (raw is String) {
+              errorMessage = raw;
+            } else if (raw is Map && raw['message'] is String) {
+              errorMessage = raw['message'] as String;
+            } else if (raw != null) {
+              errorMessage = raw.toString();
+            }
+          } else if (data is String && data.isNotEmpty) {
+            errorMessage = data;
+          }
 
           if (e.response?.statusCode == 409) {
             if (errorMessage.contains('Email')) {
@@ -299,7 +340,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return FloatingLabelInput(
         key: const ValueKey(0),
         label: l10n.get('display_name'),
-        icon: Symbols.person,
+        icon: Symbols.person_rounded,
         controller: _displayNameController,
         error: _errors['displayName'],
         textCapitalization: TextCapitalization.words,
@@ -319,7 +360,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: AbsorbPointer(
               child: FloatingLabelInput(
                 label: l10n.get('birthday'),
-                icon: Symbols.calendar_today,
+                icon: Symbols.calendar_today_rounded,
                 controller: _dateOfBirthController,
                 error: _errors['dateOfBirth'],
                 keyboardType: TextInputType.none,
@@ -358,7 +399,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return FloatingLabelInput(
         key: const ValueKey(2),
         label: l10n.get('email'),
-        icon: Symbols.mail,
+        icon: Symbols.mail_rounded,
         controller: _emailController,
         error: _errors['email'],
         keyboardType: TextInputType.emailAddress,
@@ -372,7 +413,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return FloatingLabelInput(
         key: const ValueKey(3),
         label: l10n.get('password'),
-        icon: Symbols.lock,
+        icon: Symbols.lock_rounded,
         controller: _passwordController,
         error: _errors['password'],
         secureTextEntry: !_showPassword,
@@ -384,7 +425,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         right: IconButton(
           onPressed: () => setState(() => _showPassword = !_showPassword),
           icon: Icon(
-            _showPassword ? Symbols.visibility_off : Symbols.visibility,
+            _showPassword ? Symbols.visibility_off_rounded : Symbols.visibility_rounded,
             color: _errors['password'] != null
                 ? theme.colorScheme.error
                 : theme.colorScheme.onSurfaceVariant,
@@ -401,7 +442,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         children: [
           FloatingLabelInput(
             label: l10n.get('username'),
-            icon: Symbols.account_circle,
+            icon: Symbols.account_circle_rounded,
             controller: _usernameController,
             error: _errors['username'],
             textInputAction: TextInputAction.done,
@@ -421,7 +462,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 : _usernameAvailable == null
                 ? null
                 : Icon(
-                    _usernameAvailable! ? Symbols.check_circle : Symbols.cancel,
+                    _usernameAvailable! ? Symbols.check_circle_rounded : Symbols.cancel_rounded,
                     color: _usernameAvailable!
                         ? Colors.green
                         : theme.colorScheme.error,
@@ -448,7 +489,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(
-                "Try one of these instead:",
+                _usernameAvailable == false
+                    ? "Try one of these instead:"
+                    : "Suggested usernames:",
                 style: TextStyle(
                   fontSize: 12,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -508,7 +551,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final l10n = ref.watch(l10nProvider);
     final theme = Theme.of(context);
     final isLastStep = _step == _totalSteps - 1;
-    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -523,14 +565,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
               // Logo
               Center(
-                child: SvgPicture.asset(
-                  'assets/images/parallaxa-logo.svg',
-                  width: (screenWidth - 120).clamp(100.0, 160.0),
-                  height: 48,
-                  fit: BoxFit.contain,
-                  colorFilter: ColorFilter.mode(
-                    theme.colorScheme.primary,
-                    BlendMode.srcIn,
+                child: Text(
+                  'Kee',
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: theme.colorScheme.primary,
                   ),
                 ),
               ),
@@ -550,7 +591,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       child: Center(
                         child: Icon(
-                          Symbols.arrow_back,
+                          Symbols.arrow_back_rounded,
                           color: theme.colorScheme.onSurface,
                           size: 20,
                         ),
@@ -633,7 +674,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Symbols.error, color: Colors.black, size: 20),
+                      const Icon(Symbols.error_rounded, color: Colors.black, size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -684,7 +725,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           child: _acceptTerms
                               ? Center(
                                   child: Icon(
-                                    Symbols.check,
+                                    Symbols.check_rounded,
                                     color: theme.colorScheme.surface,
                                     size: 14,
                                   ),
@@ -767,7 +808,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                             if (!isLastStep) ...[
                               const SizedBox(width: 8),
-                              const Icon(Symbols.arrow_forward, size: 18),
+                              const Icon(Symbols.arrow_forward_rounded, size: 18),
                             ],
                           ],
                         ),

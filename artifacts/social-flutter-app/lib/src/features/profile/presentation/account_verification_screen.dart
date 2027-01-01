@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/app_colors.dart';
 
@@ -70,8 +70,7 @@ class _AccountVerificationScreenState
       appBar: AppBar(
         title: const Text('Verification'),
         leading: IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
+          icon: const Icon(Symbols.arrow_back_rounded,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.pop(),
@@ -127,8 +126,7 @@ class _AccountVerificationScreenState
               const Center(
                 child: Column(
                   children: [
-                    HugeIcon(
-                      icon: HugeIcons.strokeRoundedInformationCircle,
+                    Icon(Symbols.info_rounded,
                       size: 64,
                       color: AppColors.primary,
                     ),
@@ -153,14 +151,14 @@ class _AccountVerificationScreenState
               _VerificationOption(
                 title: 'Email Verification',
                 subtitle: 'Verify your email address',
-                icon: HugeIcons.strokeRoundedMail01,
+                icon: Symbols.mail_rounded,
                 onTap: () => setState(() => _verifyingType = 'email'),
               ),
               const SizedBox(height: 16),
               _VerificationOption(
                 title: 'Phone Verification',
                 subtitle: 'Connect your phone number',
-                icon: HugeIcons.strokeRoundedCall,
+                icon: Symbols.call_rounded,
                 onTap: () => setState(() => _verifyingType = 'phone'),
               ),
               const SizedBox(height: 32),
@@ -226,7 +224,7 @@ class _VerificationOption extends StatelessWidget {
               ),
               child: icon is IconData
                   ? Icon(icon as IconData, color: AppColors.primary)
-                  : HugeIcon(icon: icon, color: AppColors.primary),
+                  : Icon(icon, color: AppColors.primary),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -247,8 +245,7 @@ class _VerificationOption extends StatelessWidget {
                 ],
               ),
             ),
-            const HugeIcon(
-              icon: HugeIcons.strokeRoundedArrowRight01,
+            const Icon(Symbols.chevron_right_rounded,
               size: 16,
               color: AppColors.mutedForeground,
             ),

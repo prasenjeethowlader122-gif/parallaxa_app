@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:math' as math;
 import '../../../../core/app_colors.dart';
 
@@ -61,15 +61,13 @@ class UserAvatar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  errorWidget: (context, url, error) => HugeIcon(
-                    icon: HugeIcons.strokeRoundedUser,
+                  errorWidget: (context, url, error) => Icon(Symbols.person_rounded,
                     color: AppColors.slate400,
                     size: size * 0.6,
                   ),
                 )
               : Center(
-                  child: HugeIcon(
-                    icon: HugeIcons.strokeRoundedUser,
+                  child: Icon(Symbols.person_rounded,
                     color: AppColors.slate400,
                     size: size * 0.6,
                   ),
@@ -102,7 +100,7 @@ class DashedCirclePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final int dashCount = 12;
+    const int dashCount = 12;
     final double dashArc =
         (2 * math.pi - (dashCount * gap * math.pi / 180)) / dashCount;
     final double gapArc = gap * math.pi / 180;

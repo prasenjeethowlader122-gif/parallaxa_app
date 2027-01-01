@@ -53,11 +53,11 @@ jobs:
           SHOREBIRD_TOKEN: sb_api_h_hoa9KjK0CNm0J5FxiwlFLV87jHjSTkLPgH4DIPTDg
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-apk
-          path: artifacts/social-flutter-app/build/app/outputs/flutter-apk/app-release.apk
+          path: artifacts/social-flutter-app/build/app/outputs/flutter-apk/*.apk
           retention-days: 7

@@ -11,11 +11,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class PostService {
     private final PostRepository postRepository;
@@ -27,86 +30,91 @@ public class PostService {
     private final NotificationService notificationService;
     private final NotificationRepository notificationRepository;
 
+    @Transactional(readOnly = true)
     public PageResponse<PostDto> getFeed(String userId, int limit) {
-        PageRequest pageRequest = PageRequest.of(0, 200); // Fetch top 200 root posts for dynamic ML ranking
+        PageRequest pageRequest = PageRequest.of(0, 200); // Fetch top 200 root posts for dynamic ranking
         Page<Post> postsPage = postRepository.findByParentPostIsNullAndIsArchivedFalseOrderByCreatedAtDesc(pageRequest);
         List<Post> posts = new ArrayList<>(postsPage.getContent());
 
-        // Filter private accounts out of public feed unless followed
+        User currentUser = userId != null ? userRepository.findById(userId).orElse(null) : null;
+        java.util.Set<String> followedAuthorIds = new java.util.HashSet<>();
+        java.util.Set<String> likedPostIds = new java.util.HashSet<>();
+        java.util.Set<String> savedPostIds = new java.util.HashSet<>();
+
+        if (currentUser != null) {
+            followedAuthorIds = followRepository.findByFollower(currentUser).stream()
+                    .map(f -> f.getFollowing().getId())
+                    .collect(Collectors.toSet());
+            likedPostIds = likeRepository.findByUser(currentUser).stream()
+                    .map(l -> l.getPost().getId())
+                    .collect(Collectors.toSet());
+            savedPostIds = savedPostRepository.findByUser(currentUser).stream()
+                    .map(sp -> sp.getPost().getId())
+                    .collect(Collectors.toSet());
+        }
+
+        final java.util.Set<String> finalFollowed = followedAuthorIds;
+
+        // Filter private accounts out of public feed unless followed or own post
         posts = posts.stream().filter(p -> {
             User author = p.getAuthor();
             if (!author.isPrivate()) {
                 return true;
             }
-            if (userId == null) {
-                return false;
-            }
-            if (author.getId().equals(userId)) {
-                return true;
-            }
-            User currentUser = userRepository.findById(userId).orElse(null);
             if (currentUser == null) {
                 return false;
             }
-            return followRepository.existsByFollowerAndFollowing(currentUser, author);
+            if (author.getId().equals(currentUser.getId())) {
+                return true;
+            }
+            return finalFollowed.contains(author.getId());
         }).collect(Collectors.toList());
 
-        if (userId != null) {
-            User currentUser = userRepository.findById(userId).orElse(null);
-            if (currentUser != null) {
-                List<User> following = followRepository.findByFollower(currentUser).stream()
-                        .map(Follow::getFollowing)
-                        .collect(Collectors.toList());
-
-                posts.sort((p1, p2) -> {
-                    double score1 = calculateMLScore(p1, currentUser, following);
-                    double score2 = calculateMLScore(p2, currentUser, following);
-                    return Double.compare(score2, score1); // Descending score
-                });
-            } else {
-                posts.sort((p1, p2) -> {
-                    double score1 = calculateMLScore(p1, null, null);
-                    double score2 = calculateMLScore(p2, null, null);
-                    return Double.compare(score2, score1);
-                });
-            }
-        } else {
-            posts.sort((p1, p2) -> {
-                double score1 = calculateMLScore(p1, null, null);
-                double score2 = calculateMLScore(p2, null, null);
-                return Double.compare(score2, score1);
-            });
+        // Compute base scores
+        Map<String, Double> baseScores = new HashMap<>();
+        for (Post p : posts) {
+            baseScores.put(p.getId(), calculateMLScore(p, currentUser, finalFollowed));
         }
 
-        List<Post> rankedSublist = posts.stream()
-                .limit(limit)
-                .collect(Collectors.toList());
+        posts.sort((p1, p2) -> Double.compare(
+                baseScores.getOrDefault(p2.getId(), 0.0),
+                baseScores.getOrDefault(p1.getId(), 0.0)));
 
-        java.util.Set<String> likedPostIds = new java.util.HashSet<>();
-        java.util.Set<String> savedPostIds = new java.util.HashSet<>();
-        java.util.Set<String> followedAuthorIds = new java.util.HashSet<>();
-
-        if (userId != null) {
-            User currentUser = userRepository.findById(userId).orElse(null);
-            if (currentUser != null) {
-                likedPostIds = likeRepository.findByUser(currentUser).stream().map(l -> l.getPost().getId()).collect(Collectors.toSet());
-                savedPostIds = savedPostRepository.findByUser(currentUser).stream().map(sp -> sp.getPost().getId()).collect(Collectors.toSet());
-                followedAuthorIds = followRepository.findByFollower(currentUser).stream().map(f -> f.getFollowing().getId()).collect(Collectors.toSet());
-            }
-        }
+        // Author diversity re-ranking: apply diminishing returns (0.75^n) for repeated authors
+        List<Post> diversified = applyAuthorDiversity(posts, baseScores, limit);
 
         final java.util.Set<String> finalLiked = likedPostIds;
         final java.util.Set<String> finalSaved = savedPostIds;
-        final java.util.Set<String> finalFollowed = followedAuthorIds;
 
         return PageResponse.<PostDto>builder()
-                .posts(rankedSublist.stream().map(p -> mapToDto(p, userId, finalLiked, finalSaved, finalFollowed)).collect(Collectors.toList()))
+                .posts(diversified.stream()
+                        .map(p -> mapToDto(p, userId, finalLiked, finalSaved, finalFollowed))
+                        .collect(Collectors.toList()))
                 .build();
     }
 
-    private double calculateMLScore(Post post, User currentUser, List<User> following) {
+    private List<Post> applyAuthorDiversity(List<Post> sortedPosts, Map<String, Double> baseScores, int limit) {
+        Map<String, Integer> authorCounts = new HashMap<>();
+        List<Map.Entry<Post, Double>> adjusted = new ArrayList<>(sortedPosts.size());
+        for (Post p : sortedPosts) {
+            String authorId = p.getAuthor().getId();
+            int seen = authorCounts.getOrDefault(authorId, 0);
+            double factor = Math.pow(0.75, seen);
+            adjusted.add(Map.entry(p, baseScores.getOrDefault(p.getId(), 0.0) * factor));
+            authorCounts.put(authorId, seen + 1);
+        }
+        adjusted.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+        return adjusted.stream()
+                .limit(limit)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+    }
+
+    private double calculateMLScore(Post post, User currentUser, java.util.Set<String> followedAuthorIds) {
         // Engagement weight scoring (Likes=3.0, Reposts=5.0, Replies=4.0)
-        double engagement = (post.getLikesCount() * 3.0) + (post.getRepostsCount() * 5.0) + (post.getRepliesCount() * 4.0);
+        double engagement = (post.getLikesCount() * 3.0)
+                + (post.getRepostsCount() * 5.0)
+                + (post.getRepliesCount() * 4.0);
 
         // Time decay calculation (hours passed since creation)
         LocalDateTime now = LocalDateTime.now();
@@ -119,11 +127,9 @@ public class PostService {
 
         // Personalization boosts
         if (currentUser != null) {
-            // Social graph boost: boost posts from followed creators
-            if (following != null && following.contains(post.getAuthor())) {
+            if (followedAuthorIds != null && followedAuthorIds.contains(post.getAuthor().getId())) {
                 score *= 2.5;
             }
-            // Self-relevancy boost: slight boost to own posts
             if (post.getAuthor().getId().equals(currentUser.getId())) {
                 score *= 1.5;
             }
@@ -173,12 +179,22 @@ public class PostService {
     @Transactional
     public PostDto createPost(String userId, CreatePostRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
+
+        boolean hasContent = request.getContent() != null && !request.getContent().isBlank();
+        boolean hasImage = request.getImageUrl() != null && !request.getImageUrl().isBlank();
+        boolean hasVideo = request.getVideoUrl() != null && !request.getVideoUrl().isBlank();
+        if (!hasContent && !hasImage && !hasVideo) {
+            throw new com.parallaxa.api.exception.ApiException(
+                    com.parallaxa.api.exception.ErrorCode.MISSING_REQUIRED_FIELD, "content");
+        }
 
         Post parentPost = null;
         if (request.getParentPostId() != null && !request.getParentPostId().trim().isEmpty()) {
             parentPost = postRepository.findById(request.getParentPostId())
-                    .orElseThrow(() -> new RuntimeException("Parent post not found"));
+                    .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                            com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, request.getParentPostId()));
         }
 
         List<Hashtag> postHashtags = new ArrayList<>();
@@ -229,16 +245,22 @@ public class PostService {
         return mapToDto(savedPost, userId);
     }
 
+    @Transactional(readOnly = true)
     public PostDto getPost(String postId, String userId) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
         return mapToDto(post, userId);
     }
 
     @Transactional
     public MapResponse likePost(String userId, String postId) {
-        User user = userRepository.findById(userId).orElseThrow();
-        Post post = postRepository.findById(postId).orElseThrow();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
 
         if (likeRepository.existsByUserAndPost(user, post)) {
             return MapResponse.builder().put("message", "Already liked").build();
@@ -258,8 +280,12 @@ public class PostService {
 
     @Transactional
     public MapResponse unlikePost(String userId, String postId) {
-        User user = userRepository.findById(userId).orElseThrow();
-        Post post = postRepository.findById(postId).orElseThrow();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
 
         likeRepository.findByUserAndPost(user, post).ifPresent(like -> {
             likeRepository.delete(like);
@@ -271,17 +297,52 @@ public class PostService {
     }
 
     @Transactional
+    public MapResponse savePost(String userId, String postId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
+
+        if (savedPostRepository.existsByUserAndPost(user, post)) {
+            return MapResponse.builder().put("message", "Already saved").put("saved", true).put("postId", postId).build();
+        }
+
+        SavedPost saved = SavedPost.builder().user(user).post(post).build();
+        savedPostRepository.save(saved);
+        return MapResponse.builder().put("message", "Saved").put("saved", true).put("postId", postId).build();
+    }
+
+    @Transactional
+    public MapResponse unsavePost(String userId, String postId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
+
+        savedPostRepository.findByUserAndPost(user, post).ifPresent(savedPostRepository::delete);
+        return MapResponse.builder().put("message", "Unsaved").put("saved", false).put("postId", postId).build();
+    }
+
+    @Transactional
     public PostDto repostPost(String userId, String postId) {
         return repostPost(userId, postId, null);
     }
 
     @Transactional
     public PostDto repostPost(String userId, String postId, String content) {
-        User user = userRepository.findById(userId).orElseThrow();
-        Post originalPost = postRepository.findById(postId).orElseThrow();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
+        Post originalPost = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
 
         if (postRepository.existsByAuthorAndRepostOf(user, originalPost)) {
-            throw new IllegalArgumentException("আপনি ইতিমধ্যে এই পোস্টটি রিপোস্ট করেছেন।");
+            throw new IllegalArgumentException("You have already reposted this post.");
         }
 
         Post repost = Post.builder()
@@ -302,7 +363,9 @@ public class PostService {
     }
 
     public PageResponse<PostDto> getPostReplies(String postId, String userId) {
-        Post parentPost = postRepository.findById(postId).orElseThrow();
+        Post parentPost = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
         PageRequest pageRequest = PageRequest.of(0, 50);
         Page<Post> replies = postRepository.findByParentPostAndIsArchivedFalseOrderByCreatedAtDesc(parentPost, pageRequest);
 
@@ -331,12 +394,27 @@ public class PostService {
     @Transactional
     public void deletePost(String userId, String postId) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
         if (!post.getAuthor().getId().equals(userId)) {
-            throw new RuntimeException("Unauthorized");
+            throw new com.parallaxa.api.exception.ApiException(com.parallaxa.api.exception.ErrorCode.POST_NOT_OWNED);
         }
+        performDeletePost(post);
+    }
 
+    @Transactional
+    public void adminDeletePost(String postId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.POST_NOT_FOUND, postId));
+        performDeletePost(post);
+    }
+
+    private void performDeletePost(Post post) {
         // Decrement counters
+        Post originalPost = post.getRepostOf();
+        boolean isRepost = originalPost != null;
+
         if (post.getParentPost() != null) {
             Post parent = post.getParentPost();
             parent.setRepliesCount(Math.max(0, parent.getRepliesCount() - 1));
@@ -347,36 +425,42 @@ public class PostService {
             userRepository.save(author);
         }
 
-        // 1. Delete associated Likes
+        if (isRepost) {
+            originalPost.setRepostsCount(Math.max(0, originalPost.getRepostsCount() - 1));
+            postRepository.save(originalPost);
+        }
+
         likeRepository.deleteByPost(post);
-
-        // 2. Delete associated SavedPosts
         savedPostRepository.deleteByPost(post);
-
-        // 3. Delete notifications referring to this post
         notificationRepository.deleteByPost(post);
 
-        // 4. Handle replies (delete them)
         List<Post> replies = postRepository.findByParentPost(post);
         for (Post reply : replies) {
             likeRepository.deleteByPost(reply);
             savedPostRepository.deleteByPost(reply);
             notificationRepository.deleteByPost(reply);
+            if (reply.getHashtags() != null) {
+                reply.getHashtags().clear();
+            }
             postRepository.delete(reply);
         }
 
-        // 5. Handle reposts referring to this post (set repostOf to null)
         List<Post> reposts = postRepository.findByRepostOf(post);
         for (Post repost : reposts) {
             repost.setRepostOf(null);
             postRepository.save(repost);
         }
 
+        if (post.getHashtags() != null) {
+            post.getHashtags().clear();
+        }
         postRepository.delete(post);
     }
 
     public PageResponse<PostDto> getSavedPosts(String userId) {
-        User user = userRepository.findById(userId).orElseThrow();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                        com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
         PageRequest pageRequest = PageRequest.of(0, 50);
         Page<SavedPost> savedPosts = savedPostRepository.findByUserOrderByCreatedAtDesc(user, pageRequest);
 
@@ -447,9 +531,13 @@ public class PostService {
             if (userId == null) {
                 throw new org.springframework.security.access.AccessDeniedException("Unauthorized");
             }
-            targetUser = userRepository.findById(userId).orElseThrow();
+            targetUser = userRepository.findById(userId)
+                    .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                            com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, userId));
         } else {
-            targetUser = userRepository.findById(targetUserId).orElseThrow();
+            targetUser = userRepository.findById(targetUserId)
+                    .orElseThrow(() -> new com.parallaxa.api.exception.ApiException(
+                            com.parallaxa.api.exception.ErrorCode.USER_NOT_FOUND, targetUserId));
         }
 
         if (targetUser.isPrivate()) {

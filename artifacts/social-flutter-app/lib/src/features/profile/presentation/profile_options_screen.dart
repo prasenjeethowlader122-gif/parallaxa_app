@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/app_colors.dart';
 import '../../auth/domain/user.dart';
@@ -16,8 +16,7 @@ class ProfileOptionsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Options'),
         leading: IconButton(
-          icon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
+          icon: const Icon(Symbols.arrow_back_rounded,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.pop(),
@@ -31,13 +30,13 @@ class ProfileOptionsScreen extends ConsumerWidget {
             items: [
               _OptionItem(
                 label: 'Report @${user.username}',
-                icon: HugeIcons.strokeRoundedFlag01,
+                icon: Symbols.flag_rounded,
                 onTap: () {},
                 isDestructive: true,
               ),
               _OptionItem(
                 label: 'Block @${user.username}',
-                icon: HugeIcons.strokeRoundedUserBlock01,
+                icon: Symbols.person_off_rounded,
                 onTap: () {},
                 isDestructive: true,
               ),
@@ -49,12 +48,12 @@ class ProfileOptionsScreen extends ConsumerWidget {
             items: [
               _OptionItem(
                 label: 'Two-Factor Authentication',
-                icon: HugeIcons.strokeRoundedShield01,
+                icon: Symbols.shield_rounded,
                 onTap: () => context.push('/two-factor-setup'),
               ),
               _OptionItem(
                 label: 'Account Verification',
-                icon: HugeIcons.strokeRoundedCheckmarkBadge01,
+                icon: Symbols.verified_rounded,
                 onTap: () => context.push('/account-verification'),
               ),
             ],
@@ -121,7 +120,7 @@ class _OptionItem extends StatelessWidget {
     return ListTile(
       leading: icon is IconData
           ? Icon(icon as IconData, color: color, size: 22)
-          : HugeIcon(icon: icon, color: color, size: 22),
+          : Icon(icon, color: color, size: 22),
       title: Text(
         label,
         style: TextStyle(
@@ -130,8 +129,7 @@ class _OptionItem extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: const HugeIcon(
-        icon: HugeIcons.strokeRoundedArrowRight01,
+      trailing: const Icon(Symbols.chevron_right_rounded,
         size: 16,
         color: AppColors.mutedForeground,
       ),

@@ -16,9 +16,13 @@ class Post {
   final int likesCount;
   final int repostsCount;
   final int repliesCount;
+  @JsonKey(defaultValue: false)
   final bool isLiked;
+  @JsonKey(defaultValue: false)
   final bool isSaved;
+  final bool isReposted;
   final DateTime createdAt;
+  final DateTime? updatedAt;
 
   Post({
     required this.id,
@@ -33,9 +37,11 @@ class Post {
     required this.likesCount,
     required this.repostsCount,
     required this.repliesCount,
-    required this.isLiked,
-    required this.isSaved,
+    this.isLiked = false,
+    this.isSaved = false,
+    this.isReposted = false,
     required this.createdAt,
+    this.updatedAt,
   });
 
   factory Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
@@ -48,7 +54,9 @@ class UserSummary {
   final String username;
   final String displayName;
   final String? avatarUrl;
+  @JsonKey(defaultValue: false)
   final bool isVerified;
+  @JsonKey(defaultValue: false)
   final bool isFollowing;
   final bool hasStory;
   final bool hasUnviewedStory;
@@ -58,8 +66,8 @@ class UserSummary {
     required this.username,
     required this.displayName,
     this.avatarUrl,
-    required this.isVerified,
-    required this.isFollowing,
+    this.isVerified = false,
+    this.isFollowing = false,
     this.hasStory = false,
     this.hasUnviewedStory = false,
   });
@@ -69,14 +77,24 @@ class UserSummary {
   Map<String, dynamic> toJson() => _$UserSummaryToJson(this);
 }
 
+/// v2 cursor-paginated page of posts.
+/// Matches the backend [CursorPage]: { items, nextCursor, size, hasNext, totalElements }
 @JsonSerializable()
 class PostPage {
-  final List<Post> posts;
+  final List<Post> items;
   final String? nextCursor;
+  final int size;
+  final bool hasNext;
+  final int totalElements;
 
-  PostPage({required this.posts, this.nextCursor});
+  PostPage({
+    required this.items,
+    this.nextCursor,
+    this.size = 20,
+    this.hasNext = false,
+    this.totalElements = 0,
+  });
 
-  factory PostPage.fromJson(Map<String, dynamic> json) =>
-      _$PostPageFromJson(json);
+  factory PostPage.fromJson(Map<String, dynamic> json) => _$PostPageFromJson(json);
   Map<String, dynamic> toJson() => _$PostPageToJson(this);
 }

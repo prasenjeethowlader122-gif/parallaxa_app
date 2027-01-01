@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "162832761982",
+    "project_id": "keeapp-23747",
+    "storage_bucket": "keeapp-23747.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:162832761982:android:9d381122a80f37d880442f",
+        "android_client_info": {
+          "package_name": "com.parallaxa.social.social_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9KnPE53HoUCGziJcAWjAkAVAioJHoBRo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

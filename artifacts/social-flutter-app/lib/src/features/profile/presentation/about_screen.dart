@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/app_colors.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -9,17 +9,17 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('About Parallaxa')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+      appBar: AppBar(title: const Text('About Kee')),
+      body: const SingleChildScrollView(
+        padding: EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Center(
+            Center(
               child: Column(
                 children: [
                   Text(
-                    'Parallaxa',
+                    'Kee',
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
@@ -33,45 +33,45 @@ class AboutScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 40),
-            const Text(
+            SizedBox(height: 40),
+            Text(
               'About the App',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Parallaxa is a modern social networking platform designed to connect people through shared experiences, stories, and real-time messaging. Built with speed and security in mind, it provides a seamless experience for users to express themselves and discover trending content.',
+            SizedBox(height: 12),
+            Text(
+              'Kee is a modern social networking platform designed to connect people through shared experiences, stories, and real-time messaging. Built with speed and security in mind, it provides a seamless experience for users to express themselves and discover trending content.',
               style: TextStyle(
                 fontSize: 16,
                 height: 1.6,
                 color: AppColors.foreground,
               ),
             ),
-            const SizedBox(height: 32),
-            const Text(
+            SizedBox(height: 32),
+            Text(
               'Developer',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             _DeveloperInfoRow(
-              icon: HugeIcons.strokeRoundedUser,
+              icon: Symbols.person_rounded,
               label: 'Name',
               value: 'Prasenjeet Howlader',
             ),
             _DeveloperInfoRow(
-              icon: HugeIcons.strokeRoundedMail01,
+              icon: Symbols.mail_rounded,
               label: 'Contact',
               value: 'contact@prasenjeet.dev',
             ),
             _DeveloperInfoRow(
-              icon: HugeIcons.strokeRoundedGlobe,
+              icon: Symbols.public_rounded,
               label: 'Website',
               value: 'https://prasenjeet.dev',
             ),
-            const SizedBox(height: 40),
-            const Center(
+            SizedBox(height: 40),
+            Center(
               child: Text(
-                '© 2024 Parallaxa Inc. All rights reserved.',
+                '© 2024 Kee Inc. All rights reserved.',
                 style: TextStyle(fontSize: 14, color: AppColors.textMuted),
               ),
             ),
@@ -101,7 +101,7 @@ class _DeveloperInfoRow extends StatelessWidget {
         children: [
           icon is IconData
               ? Icon(icon as IconData, size: 20, color: AppColors.primary)
-              : HugeIcon(icon: icon, size: 20, color: AppColors.primary),
+              : Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 12),
           Text(
             '$label: ',
