@@ -114,6 +114,14 @@ class PostRepository {
   Future<void> unrepostPost(String postId) async {
     await _dio.delete('posts/$postId/repost');
   }
+
+  Future<void> savePost(String postId) async {
+    await _dio.post('posts/$postId/save');
+  }
+
+  Future<void> unsavePost(String postId) async {
+    await _dio.delete('posts/$postId/save');
+  }
 }
 
 final postDetailProvider = FutureProvider.family<Post, String>((ref, id) {
