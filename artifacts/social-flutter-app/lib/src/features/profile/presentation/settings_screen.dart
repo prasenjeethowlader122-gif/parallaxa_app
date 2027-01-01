@@ -307,8 +307,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onTap: () => context.push('/profile/edit', extra: me),
             ),
             _SettingsTile(
+              icon: Symbols.bookmark_rounded,
+              label: 'Saved posts',
+              onTap: () => context.push('/bookmarks'),
+            ),
+            _SettingsTile(
               icon: Symbols.check_circle_rounded,
               label: 'Account Verification',
+              trailing: me.isVerified
+                  ? const Text(
+                      'Verified',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.verified,
+                      ),
+                    )
+                  : null,
               onTap: () => context.push('/account-verification'),
             ),
 

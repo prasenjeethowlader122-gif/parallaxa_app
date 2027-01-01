@@ -12,7 +12,7 @@ class ProcessingOverlay extends ConsumerWidget {
   const ProcessingOverlay({
     super.key,
     required this.child,
-    this.backgroundColor = Colors.transparent,
+    this.backgroundColor = const Color(0x99000000),
   });
 
   @override
@@ -41,9 +41,10 @@ class ProcessingOverlay extends ConsumerWidget {
                           state.message!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
+                            fontFamily: 'InstagramSans',
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.slate900,
+                            color: Colors.white,
                             decoration: TextDecoration.none,
                           ),
                         ),

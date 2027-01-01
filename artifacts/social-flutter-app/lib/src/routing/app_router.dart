@@ -303,6 +303,7 @@ class _AppDrawer extends StatelessWidget {
     return Drawer(
       backgroundColor: AppColors.background,
       width: 300,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,24 +388,27 @@ class _AppDrawer extends StatelessWidget {
             const Divider(color: AppColors.border, height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-              child: ElevatedButton(
-                onPressed: () => _navigate(
-                  context,
-                  isGuest ? '/login' : '/create-post',
-                  push: true,
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  elevation: 0,
-                ),
-                child: Text(
-                  isGuest ? 'Sign in to post' : 'Post',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
-                    color: Colors.white,
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => _navigate(
+                    context,
+                    isGuest ? '/login' : '/create-post',
+                    push: true,
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    isGuest ? 'Sign in to post' : 'Post',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
