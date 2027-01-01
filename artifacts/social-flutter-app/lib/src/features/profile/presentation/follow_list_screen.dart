@@ -113,7 +113,6 @@ class _FollowUserListState extends ConsumerState<_FollowUserList> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = ref.watch(l10nProvider);
 
     return RefreshIndicator(
       onRefresh: _refresh,
