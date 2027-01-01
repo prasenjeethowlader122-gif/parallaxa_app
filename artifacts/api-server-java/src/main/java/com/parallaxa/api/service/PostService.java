@@ -11,7 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,85 +32,89 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PageResponse<PostDto> getFeed(String userId, int limit) {
-        PageRequest pageRequest = PageRequest.of(0, 200); // Fetch top 200 root posts for dynamic ML ranking
+        PageRequest pageRequest = PageRequest.of(0, 200); // Fetch top 200 root posts for dynamic ranking
         Page<Post> postsPage = postRepository.findByParentPostIsNullAndIsArchivedFalseOrderByCreatedAtDesc(pageRequest);
         List<Post> posts = new ArrayList<>(postsPage.getContent());
 
-        // Filter private accounts out of public feed unless followed
+        User currentUser = userId != null ? userRepository.findById(userId).orElse(null) : null;
+        java.util.Set<String> followedAuthorIds = new java.util.HashSet<>();
+        java.util.Set<String> likedPostIds = new java.util.HashSet<>();
+        java.util.Set<String> savedPostIds = new java.util.HashSet<>();
+
+        if (currentUser != null) {
+            followedAuthorIds = followRepository.findByFollower(currentUser).stream()
+                    .map(f -> f.getFollowing().getId())
+                    .collect(Collectors.toSet());
+            likedPostIds = likeRepository.findByUser(currentUser).stream()
+                    .map(l -> l.getPost().getId())
+                    .collect(Collectors.toSet());
+            savedPostIds = savedPostRepository.findByUser(currentUser).stream()
+                    .map(sp -> sp.getPost().getId())
+                    .collect(Collectors.toSet());
+        }
+
+        final java.util.Set<String> finalFollowed = followedAuthorIds;
+
+        // Filter private accounts out of public feed unless followed or own post
         posts = posts.stream().filter(p -> {
             User author = p.getAuthor();
             if (!author.isPrivate()) {
                 return true;
             }
-            if (userId == null) {
-                return false;
-            }
-            if (author.getId().equals(userId)) {
-                return true;
-            }
-            User currentUser = userRepository.findById(userId).orElse(null);
             if (currentUser == null) {
                 return false;
             }
-            return followRepository.existsByFollowerAndFollowing(currentUser, author);
+            if (author.getId().equals(currentUser.getId())) {
+                return true;
+            }
+            return finalFollowed.contains(author.getId());
         }).collect(Collectors.toList());
 
-        if (userId != null) {
-            User currentUser = userRepository.findById(userId).orElse(null);
-            if (currentUser != null) {
-                List<User> following = followRepository.findByFollower(currentUser).stream()
-                        .map(Follow::getFollowing)
-                        .collect(Collectors.toList());
-
-                posts.sort((p1, p2) -> {
-                    double score1 = calculateMLScore(p1, currentUser, following);
-                    double score2 = calculateMLScore(p2, currentUser, following);
-                    return Double.compare(score2, score1); // Descending score
-                });
-            } else {
-                posts.sort((p1, p2) -> {
-                    double score1 = calculateMLScore(p1, null, null);
-                    double score2 = calculateMLScore(p2, null, null);
-                    return Double.compare(score2, score1);
-                });
-            }
-        } else {
-            posts.sort((p1, p2) -> {
-                double score1 = calculateMLScore(p1, null, null);
-                double score2 = calculateMLScore(p2, null, null);
-                return Double.compare(score2, score1);
-            });
+        // Compute base scores
+        Map<String, Double> baseScores = new HashMap<>();
+        for (Post p : posts) {
+            baseScores.put(p.getId(), calculateMLScore(p, currentUser, finalFollowed));
         }
 
-        List<Post> rankedSublist = posts.stream()
-                .limit(limit)
-                .collect(Collectors.toList());
+        posts.sort((p1, p2) -> Double.compare(
+                baseScores.getOrDefault(p2.getId(), 0.0),
+                baseScores.getOrDefault(p1.getId(), 0.0)));
 
-        java.util.Set<String> likedPostIds = new java.util.HashSet<>();
-        java.util.Set<String> savedPostIds = new java.util.HashSet<>();
-        java.util.Set<String> followedAuthorIds = new java.util.HashSet<>();
-
-        if (userId != null) {
-            User currentUser = userRepository.findById(userId).orElse(null);
-            if (currentUser != null) {
-                likedPostIds = likeRepository.findByUser(currentUser).stream().map(l -> l.getPost().getId()).collect(Collectors.toSet());
-                savedPostIds = savedPostRepository.findByUser(currentUser).stream().map(sp -> sp.getPost().getId()).collect(Collectors.toSet());
-                followedAuthorIds = followRepository.findByFollower(currentUser).stream().map(f -> f.getFollowing().getId()).collect(Collectors.toSet());
-            }
-        }
+        // Author diversity re-ranking: apply diminishing returns (0.75^n) for repeated authors
+        List<Post> diversified = applyAuthorDiversity(posts, baseScores, limit);
 
         final java.util.Set<String> finalLiked = likedPostIds;
         final java.util.Set<String> finalSaved = savedPostIds;
-        final java.util.Set<String> finalFollowed = followedAuthorIds;
 
         return PageResponse.<PostDto>builder()
-                .posts(rankedSublist.stream().map(p -> mapToDto(p, userId, finalLiked, finalSaved, finalFollowed)).collect(Collectors.toList()))
+                .posts(diversified.stream()
+                        .map(p -> mapToDto(p, userId, finalLiked, finalSaved, finalFollowed))
+                        .collect(Collectors.toList()))
                 .build();
     }
 
-    private double calculateMLScore(Post post, User currentUser, List<User> following) {
+    private List<Post> applyAuthorDiversity(List<Post> sortedPosts, Map<String, Double> baseScores, int limit) {
+        Map<String, Integer> authorCounts = new HashMap<>();
+        List<Map.Entry<Post, Double>> adjusted = new ArrayList<>(sortedPosts.size());
+        for (Post p : sortedPosts) {
+            String authorId = p.getAuthor().getId();
+            int seen = authorCounts.getOrDefault(authorId, 0);
+            double factor = Math.pow(0.75, seen);
+            adjusted.add(Map.entry(p, baseScores.getOrDefault(p.getId(), 0.0) * factor));
+            authorCounts.put(authorId, seen + 1);
+        }
+        adjusted.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+        return adjusted.stream()
+                .limit(limit)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+    }
+
+    private double calculateMLScore(Post post, User currentUser, java.util.Set<String> followedAuthorIds) {
         // Engagement weight scoring (Likes=3.0, Reposts=5.0, Replies=4.0)
-        double engagement = (post.getLikesCount() * 3.0) + (post.getRepostsCount() * 5.0) + (post.getRepliesCount() * 4.0);
+        double engagement = (post.getLikesCount() * 3.0)
+                + (post.getRepostsCount() * 5.0)
+                + (post.getRepliesCount() * 4.0);
 
         // Time decay calculation (hours passed since creation)
         LocalDateTime now = LocalDateTime.now();
@@ -121,12 +127,9 @@ public class PostService {
 
         // Personalization boosts
         if (currentUser != null) {
-            // Social graph boost: boost posts from followed creators
-            // Compare by id (User has no equals/hashCode, so List.contains would use reference equality)
-            if (following != null && following.stream().anyMatch(f -> f.getId().equals(post.getAuthor().getId()))) {
+            if (followedAuthorIds != null && followedAuthorIds.contains(post.getAuthor().getId())) {
                 score *= 2.5;
             }
-            // Self-relevancy boost: slight boost to own posts
             if (post.getAuthor().getId().equals(currentUser.getId())) {
                 score *= 1.5;
             }
