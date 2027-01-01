@@ -11,6 +11,7 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/profile/presentation/profile_screen.dart' as profile;
+import '../features/profile/presentation/follow_list_screen.dart';
 import '../features/feed/presentation/feed_screen.dart' as feed;
 import '../features/feed/presentation/create_post_screen.dart';
 import '../features/search/presentation/explore_screen.dart' as search;
@@ -127,6 +128,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/user/:userId',
         builder: (_, state) =>
             profile.ProfileScreen(userId: state.pathParameters['userId']!),
+      ),
+      GoRoute(
+        path: '/user/:userId/follows',
+        builder: (_, state) {
+          final tabParam = state.uri.queryParameters['tab'];
+          final initialTab = tabParam == 'followers' ? 1 : 0;
+          return FollowListScreen(
+            userId: state.pathParameters['userId']!,
+            initialTab: initialTab,
+          );
+        },
       ),
       GoRoute(
         path: '/profile/edit',

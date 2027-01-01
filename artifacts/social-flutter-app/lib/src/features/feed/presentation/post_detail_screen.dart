@@ -12,6 +12,7 @@ import '../domain/post.dart';
 import '../../../core/app_colors.dart';
 import '../../../core/analytics_service.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
+import 'post_card.dart';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const double parentAvatarSize = 38;
@@ -112,6 +113,74 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     });
   }
 
+  void _handleTokenTap(String token) {
+    if (token.startsWith('#')) {
+      context.push('/explore?q=${Uri.encodeComponent(token)}');
+    } else if (token.startsWith('@')) {
+      context.push('/profile/${token.substring(1)}');
+    }
+  }
+
+  Future<void> _toggleLike(Post post) async {
+    try {
+      final repo = ref.read(postRepositoryProvider);
+      if (post.isLiked) {
+        await repo.unlikePost(post.id);
+      } else {
+        await repo.likePost(post.id);
+      }
+      ref.invalidate(postDetailProvider(widget.postId));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not update like')),
+        );
+      }
+    }
+  }
+
+  Future<void> _toggleRepost(Post post) async {
+    try {
+      final repo = ref.read(postRepositoryProvider);
+      if (post.isReposted) {
+        await repo.unrepostPost(post.id);
+      } else {
+        await repo.repostPost(post.id);
+      }
+      ref.invalidate(postDetailProvider(widget.postId));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not update repost')),
+        );
+      }
+    }
+  }
+
+  Future<void> _toggleSave(Post post) async {
+    try {
+      final repo = ref.read(postRepositoryProvider);
+      if (post.isSaved) {
+        await repo.unsavePost(post.id);
+      } else {
+        await repo.savePost(post.id);
+      }
+      ref.invalidate(postDetailProvider(widget.postId));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not update bookmark')),
+        );
+      }
+    }
+  }
+
+  void _sharePost(Post post) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Share link copied for post by @${post.author.username}')),
+    );
+  }
+
   String _formatFullDate(DateTime dt) {
     return DateFormat('h:mm a · MMM d, y').format(dt);
   }
@@ -153,6 +222,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     data: (post) => _ParentPostView(
                       post: post,
                       onReply: () => _onReply(post.id, post.author.username),
+                      onLike: () => _toggleLike(post),
+                      onRepost: () => _toggleRepost(post),
+                      onSave: () => _toggleSave(post),
+                      onShare: () => _sharePost(post),
+                      onTokenTap: _handleTokenTap,
                       onTranslate: () => _translatePost(post.content ?? ''),
                       isTranslating: _isTranslating,
                       translatedContent: _translatedContent,
@@ -293,6 +367,11 @@ class _CommentNode {
 class _ParentPostView extends StatelessWidget {
   final Post post;
   final VoidCallback onReply;
+  final VoidCallback onLike;
+  final VoidCallback onRepost;
+  final VoidCallback onSave;
+  final VoidCallback onShare;
+  final ValueChanged<String> onTokenTap;
   final VoidCallback onTranslate;
   final bool isTranslating;
   final String? translatedContent;
@@ -302,6 +381,11 @@ class _ParentPostView extends StatelessWidget {
   const _ParentPostView({
     required this.post,
     required this.onReply,
+    required this.onLike,
+    required this.onRepost,
+    required this.onSave,
+    required this.onShare,
+    required this.onTokenTap,
     required this.onTranslate,
     required this.isTranslating,
     this.translatedContent,
@@ -375,9 +459,9 @@ class _ParentPostView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  post.content!,
-                  style: const TextStyle(fontSize: 18, height: 1.4),
+                PostRichText(
+                  text: post.content!,
+                  onTokenTap: onTokenTap,
                 ),
                 if (translatedContent != null) ...[
                   const SizedBox(height: 12),
@@ -453,7 +537,7 @@ class _ParentPostView extends StatelessWidget {
 
         const Divider(height: 1),
 
-        if (post.likesCount > 0 || post.repliesCount > 0)
+        if (post.likesCount > 0 || post.repliesCount > 0 || post.repostsCount > 0)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
@@ -466,6 +550,17 @@ class _ParentPostView extends StatelessWidget {
                   const Text(
                     ' Replies',
                     style: TextStyle(color: AppColors.mutedForeground),
+                  ),
+                  const SizedBox(width: 16),
+                ],
+                if (post.repostsCount > 0) ...[
+                  Text(
+                    fmtCount(post.repostsCount),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  Text(
+                    post.repostsCount == 1 ? ' Repost' : ' Reposts',
+                    style: const TextStyle(color: AppColors.mutedForeground),
                   ),
                   const SizedBox(width: 16),
                 ],
@@ -483,7 +578,7 @@ class _ParentPostView extends StatelessWidget {
             ),
           ),
 
-        if (post.likesCount > 0 || post.repliesCount > 0)
+        if (post.likesCount > 0 || post.repliesCount > 0 || post.repostsCount > 0)
           const Divider(height: 1),
 
         Padding(
@@ -492,38 +587,45 @@ class _ParentPostView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               IconButton(
-                icon: const Icon(Symbols.smart_toy_rounded,
+                icon: Icon(
+                  Symbols.favorite_rounded,
+                  color: post.isLiked
+                      ? AppColors.like
+                      : AppColors.mutedForeground,
+                ),
+                onPressed: onLike,
+              ),
+              IconButton(
+                icon: const Icon(
+                  Symbols.chat_bubble_rounded,
                   color: AppColors.mutedForeground,
                 ),
                 onPressed: onReply,
               ),
               IconButton(
-                icon: const Icon(Symbols.arrow_upward_rounded,
-                  color: AppColors.mutedForeground,
-                ),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: Icon(Symbols.favorite_rounded,
-                  color: post.isLiked
-                      ? AppColors.like
+                icon: Icon(
+                  Symbols.repeat_rounded,
+                  color: post.isReposted
+                      ? AppColors.repost
                       : AppColors.mutedForeground,
                 ),
-                onPressed: () {},
+                onPressed: onRepost,
               ),
               IconButton(
-                icon: Icon(Symbols.bookmark_rounded,
+                icon: Icon(
+                  Symbols.bookmark_rounded,
                   color: post.isSaved
                       ? AppColors.saved
                       : AppColors.mutedForeground,
                 ),
-                onPressed: () {},
+                onPressed: onSave,
               ),
               IconButton(
-                icon: const Icon(Symbols.share_rounded,
+                icon: const Icon(
+                  Symbols.ios_share_rounded,
                   color: AppColors.mutedForeground,
                 ),
-                onPressed: () {},
+                onPressed: onShare,
               ),
             ],
           ),
@@ -698,7 +800,13 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
                         ),
                       ),
                       const SizedBox(width: avatarGap),
-                      Expanded(child: _buildBody(context, post)),
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => context.push('/post/${post.id}'),
+                          child: _buildBody(context, post),
+                        ),
+                      ),
                     ],
                   ),
                 ),

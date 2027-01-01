@@ -64,7 +64,7 @@ class ConversationsScreen extends ConsumerWidget {
                     fontSize: 15,
                   ),
                   prefixIcon: Icon(
-                    Symbols.search,
+                    Symbols.search_rounded,
                     color: theme.colorScheme.onSurfaceVariant,
                     size: 20,
                   ),
@@ -86,7 +86,7 @@ class ConversationsScreen extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Symbols.chat,
+                          Symbols.chat_rounded,
                           size: 52,
                           color: theme.colorScheme.onSurfaceVariant.withValues(
                             alpha: 0.5,
@@ -172,7 +172,7 @@ class _ConversationTile extends StatelessWidget {
                       : null,
                   child: conv.participant.avatarUrl == null
                       ? Icon(
-                          Symbols.person,
+                          Symbols.person_rounded,
                           color: theme.colorScheme.onSurfaceVariant,
                           size: 24,
                         )

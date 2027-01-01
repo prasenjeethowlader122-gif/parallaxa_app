@@ -117,7 +117,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Symbols.error,
+                Symbols.error_rounded,
                 size: 40,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -189,7 +189,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     isOwnProfile: isOwnProfile,
                   ),
                   const _EmptyTab(
-                    icon: Symbols.chat,
+                    icon: Symbols.chat_rounded,
                     message: 'No replies yet',
                   ),
                   _PostsList(
@@ -199,7 +199,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     l10n: l10n,
                   ),
                   const _EmptyTab(
-                    icon: Symbols.favorite,
+                    icon: Symbols.favorite_rounded,
                     message: 'No liked posts yet',
                   ),
                 ],
@@ -258,13 +258,13 @@ class _ProfileHeader extends StatelessWidget {
               ),
               if (isOwnProfile)
                 IconButton(
-                  icon: const Icon(Symbols.logout, size: 22),
+                  icon: const Icon(Symbols.logout_rounded, size: 22),
                   onPressed: onLogout,
                   color: theme.colorScheme.onSurface,
                 )
               else
                 IconButton(
-                  icon: const Icon(Symbols.more_horiz, size: 22),
+                  icon: const Icon(Symbols.more_horiz_rounded, size: 22),
                   onPressed: () =>
                       context.push('/profile/options', extra: user),
                   color: theme.colorScheme.onSurface,
@@ -294,31 +294,33 @@ class _ProfileHeader extends StatelessWidget {
 
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
             children: [
-              Transform.translate(
-                offset: const Offset(0, -38),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: theme.scaffoldBackgroundColor,
-                      width: 3,
+              Center(
+                child: Transform.translate(
+                  offset: const Offset(0, -52),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: theme.scaffoldBackgroundColor,
+                        width: 3,
+                      ),
                     ),
-                  ),
-                  child: UserAvatar(
-                    uri: user.avatarUrl,
-                    size: 76,
-                    hasStory: user.hasStory,
-                    hasUnviewedStory: user.hasUnviewedStory,
+                    child: UserAvatar(
+                      uri: user.avatarUrl,
+                      size: 104,
+                      hasStory: user.hasStory,
+                      hasUnviewedStory: user.hasUnviewedStory,
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: isOwnProfile
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: isOwnProfile
                     ? OutlinedButton(
                         onPressed: () =>
                             context.push('/profile/edit', extra: user),
@@ -415,6 +417,7 @@ class _ProfileHeader extends StatelessWidget {
                             ),
                         ],
                       ),
+                ),
               ),
             ],
           ),
@@ -438,7 +441,7 @@ class _ProfileHeader extends StatelessWidget {
                   if (user.isVerified) ...[
                     const SizedBox(width: 4),
                     const Icon(
-                      Symbols.verified,
+                      Symbols.verified_rounded,
                       size: 18,
                       color: AppColors.verified,
                       fill: 1,
@@ -470,7 +473,7 @@ class _ProfileHeader extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      Symbols.link,
+                      Symbols.link_rounded,
                       size: 16,
                       color: theme.colorScheme.primary,
                     ),
@@ -493,14 +496,22 @@ class _ProfileHeader extends StatelessWidget {
                   _StatChip(
                     count: user.followingCount,
                     label: l10n.get('following'),
+                    onTap: () =>
+                        context.push('/user/${user.id}/follows?tab=following'),
                   ),
                   const SizedBox(width: 16),
                   _StatChip(
                     count: user.followersCount,
                     label: l10n.get('followers'),
+                    onTap: () =>
+                        context.push('/user/${user.id}/follows?tab=followers'),
                   ),
                 ],
               ),
+              if (!isOwnProfile) ...[
+                const SizedBox(height: 10),
+                _MutualFollowersBanner(profileUserId: user.id),
+              ],
               const SizedBox(height: 14),
             ],
           ),
@@ -513,8 +524,13 @@ class _ProfileHeader extends StatelessWidget {
 class _StatChip extends StatelessWidget {
   final int count;
   final String label;
+  final VoidCallback? onTap;
 
-  const _StatChip({required this.count, required this.label});
+  const _StatChip({
+    required this.count,
+    required this.label,
+    this.onTap,
+  });
 
   String _fmt(int n) {
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
@@ -525,7 +541,10 @@ class _StatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
@@ -545,6 +564,121 @@ class _StatChip extends StatelessWidget {
           ),
         ),
       ],
+      ),
+    );
+  }
+}
+
+class _MutualFollowersBanner extends ConsumerStatefulWidget {
+  final String profileUserId;
+
+  const _MutualFollowersBanner({required this.profileUserId});
+
+  @override
+  ConsumerState<_MutualFollowersBanner> createState() =>
+      _MutualFollowersBannerState();
+}
+
+class _MutualFollowersBannerState
+    extends ConsumerState<_MutualFollowersBanner> {
+  late Future<List<User>> _mutualFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _mutualFuture = _loadMutuals();
+  }
+
+  Future<List<User>> _loadMutuals() async {
+    final currentUser = ref.read(authStateProvider).user;
+    if (currentUser == null) return const [];
+    final repo = ref.read(profileRepositoryProvider);
+    final results = await Future.wait([
+      repo.getFollowing(currentUser.id),
+      repo.getFollowers(widget.profileUserId),
+    ]);
+    final myFollowingIds = results[0].map((u) => u.id).toSet();
+    return results[1].where((u) => myFollowingIds.contains(u.id)).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<List<User>>(
+      future: _mutualFuture,
+      builder: (context, snapshot) {
+        final mutuals = snapshot.data ?? const [];
+        if (mutuals.isEmpty) return const SizedBox.shrink();
+
+        final avatars = mutuals.take(3).toList();
+        final String text;
+        if (mutuals.length == 1) {
+          text = 'Followed by @${mutuals[0].username}';
+        } else if (mutuals.length == 2) {
+          text =
+              'Followed by @${mutuals[0].username} and @${mutuals[1].username}';
+        } else {
+          final others = mutuals.length - 2;
+          text =
+              'Followed by @${mutuals[0].username}, @${mutuals[1].username} and $others ${others == 1 ? 'other' : 'others'} you follow';
+        }
+
+        return GestureDetector(
+          onTap: () => context.push(
+            '/user/${widget.profileUserId}/follows?tab=followers',
+          ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.5,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 22.0 + (avatars.length - 1) * 14.0,
+                  height: 22,
+                  child: Stack(
+                    children: [
+                      for (int i = 0; i < avatars.length; i++)
+                        Positioned(
+                          left: i * 14.0,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: theme.scaffoldBackgroundColor,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: UserAvatar(
+                              uri: avatars[i].avatarUrl,
+                              size: 19,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -614,7 +748,7 @@ class _PostsList extends StatelessWidget {
 
         if (posts.isEmpty) {
           return _EmptyTab(
-            icon: mediaOnly ? Symbols.image : Symbols.notes,
+            icon: mediaOnly ? Symbols.image_rounded : Symbols.notes_rounded,
             message: mediaOnly ? 'No media yet' : 'No posts yet',
           );
         }

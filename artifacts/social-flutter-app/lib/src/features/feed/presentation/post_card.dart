@@ -157,17 +157,18 @@ class _PostCardState extends ConsumerState<PostCard> {
           children: [
             ListTile(
               leading: Icon(
-                Symbols.repeat,
+                Symbols.repeat_rounded,
                 color: _isReposted ? AppColors.repost : null,
               ),
               title: Text(_isReposted ? 'Undo repost' : 'Repost'),
               onTap: () => Navigator.pop(ctx, 'repost'),
             ),
-            ListTile(
-              leading: const Icon(Symbols.edit_square),
-              title: const Text('Quote'),
-              onTap: () => Navigator.pop(ctx, 'quote'),
-            ),
+            if (!_isReposted)
+              ListTile(
+                leading: const Icon(Symbols.edit_square_rounded),
+                title: const Text('Quote'),
+                onTap: () => Navigator.pop(ctx, 'quote'),
+              ),
           ],
         ),
       ),
@@ -226,7 +227,7 @@ class _PostCardState extends ConsumerState<PostCard> {
 
   /// Reposts, quotes, or undoes a repost, with optimistic UI and rollback.
   Future<void> _updateRepost({String? caption}) async {
-    if (_repostBusy) return;
+    if (_repostBusy || (_isReposted && caption != null)) return;
 
     final wasReposted = _isReposted;
     final wasCount = _repostCount;
@@ -354,7 +355,7 @@ class _PostCardState extends ConsumerState<PostCard> {
               const SizedBox(height: 4),
 
               if (main.content?.isNotEmpty ?? false)
-                _PostText(
+                PostRichText(
                   text: main.content!,
                   onTokenTap: _handleToken,
                 ),
@@ -417,7 +418,7 @@ class _RepostHeader extends StatelessWidget {
         children: [
           SizedBox(
             width: _avatarSize,
-            child: Icon(Symbols.repeat, size: 16, color: color),
+            child: Icon(Symbols.repeat_rounded, size: 16, color: color),
           ),
           const SizedBox(width: _avatarGap),
           Expanded(
@@ -486,7 +487,7 @@ class _PostHeader extends StatelessWidget {
                   if (isVerified) ...[
                     const SizedBox(width: 3),
                     const Icon(
-                      Symbols.verified,
+                      Symbols.verified_rounded,
                       size: 16,
                       color: AppColors.verified,
                       fill: 1,
@@ -510,7 +511,7 @@ class _PostHeader extends StatelessWidget {
           child: IconButton(
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
-            icon: Icon(Symbols.more_horiz, size: 18, color: muted),
+            icon: Icon(Symbols.more_horiz_rounded, size: 18, color: muted),
             onPressed: onMore,
           ),
         ),
@@ -520,17 +521,17 @@ class _PostHeader extends StatelessWidget {
 }
 
 /// Text with tappable #hashtags, @mentions and URLs.
-class _PostText extends StatefulWidget {
+class PostRichText extends StatefulWidget {
   final String text;
   final ValueChanged<String> onTokenTap;
 
-  const _PostText({required this.text, required this.onTokenTap});
+  const PostRichText({super.key, required this.text, required this.onTokenTap});
 
   @override
-  State<_PostText> createState() => _PostTextState();
+  State<PostRichText> createState() => _PostRichTextState();
 }
 
-class _PostTextState extends State<_PostText> {
+class _PostRichTextState extends State<PostRichText> {
   static final _pattern = RegExp(r'(https?://[^\s]+)|([#@]\w+)');
   final List<TapGestureRecognizer> _recognizers = [];
 
@@ -623,7 +624,7 @@ class _PostImage extends StatelessWidget {
                 aspectRatio: 16 / 9,
                 child: Container(
                   color: theme.colorScheme.surfaceContainerHighest,
-                  child: const Icon(Symbols.broken_image),
+                  child: const Icon(Symbols.broken_image_rounded),
                 ),
               ),
             ),
@@ -774,22 +775,7 @@ class _ActionRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _ActionButton(
-          icon: Symbols.chat_bubble,
-          count: replies,
-          color: muted,
-          activeColor: AppColors.primary,
-          onTap: onReply,
-        ),
-        _ActionButton(
-          icon: Symbols.repeat,
-          count: reposts,
-          color: muted,
-          active: isReposted,
-          activeColor: AppColors.repost,
-          onTap: onRepost,
-        ),
-        _ActionButton(
-          icon: Symbols.favorite,
+          icon: Symbols.favorite_rounded,
           count: likes,
           color: muted,
           active: isLiked,
@@ -797,7 +783,22 @@ class _ActionRow extends StatelessWidget {
           onTap: onLike,
         ),
         _ActionButton(
-          icon: Symbols.bookmark,
+          icon: Symbols.chat_bubble_rounded,
+          count: replies,
+          color: muted,
+          activeColor: AppColors.primary,
+          onTap: onReply,
+        ),
+        _ActionButton(
+          icon: Symbols.repeat_rounded,
+          count: reposts,
+          color: muted,
+          active: isReposted,
+          activeColor: AppColors.repost,
+          onTap: onRepost,
+        ),
+        _ActionButton(
+          icon: Symbols.bookmark_rounded,
           count: 0,
           showCount: false,
           color: muted,
@@ -806,7 +807,7 @@ class _ActionRow extends StatelessWidget {
           onTap: onSave,
         ),
         _ActionButton(
-          icon: Symbols.ios_share,
+          icon: Symbols.ios_share_rounded,
           count: 0,
           showCount: false,
           color: muted,
